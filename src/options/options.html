@@ -1,0 +1,84 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MEMREC</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <header class="top">
+      <img src="../../icons/icon-48.png" alt="" width="40" height="40" />
+      <div>
+        <h1 data-i18n="optTitle">MEMREC</h1>
+        <p class="muted" data-i18n="optTagline"></p>
+      </div>
+    </header>
+
+    <main>
+      <section class="card" id="howto">
+        <h2 data-i18n="optHowTo"></h2>
+        <ol>
+          <li data-i18n="optStep1"></li>
+          <li data-i18n="optStep2"></li>
+          <li data-i18n="optStep3"></li>
+          <li data-i18n="optStep4"></li>
+        </ol>
+        <p class="legend">
+          <span><i class="dot learned"></i> <span data-i18n="statusLearned"></span></span>
+          <span><i class="dot shaky"></i> <span data-i18n="statusShaky"></span></span>
+          <span><i class="dot new"></i> <span data-i18n="statusNew"></span></span>
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2 data-i18n="optLibrary"></h2>
+          <span class="muted" id="library-total"></span>
+        </div>
+        <p class="muted" id="library-empty" data-i18n="optEmpty" hidden></p>
+        <ul id="library" class="library"></ul>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="optSettings"></h2>
+        <div class="field">
+          <label for="pause-mode" data-i18n="pauseLabel"></label>
+          <select id="pause-mode">
+            <option value="auto" data-i18n="pauseAuto"></option>
+            <option value="fixed" data-i18n="pauseFixed"></option>
+            <option value="off" data-i18n="pauseOff"></option>
+          </select>
+          <input id="pause-mult" type="number" min="0.25" max="5" step="0.25" />
+          <input id="pause-sec" type="number" min="0" max="120" step="0.5" />
+          <span id="pause-unit" class="muted" data-i18n="seconds"></span>
+        </div>
+        <p class="muted" data-i18n="optPauseHelp"></p>
+        <div class="field">
+          <label><input id="show-layer" type="checkbox" /> <span data-i18n="showOnBar"></span></label>
+        </div>
+        <p class="status" id="settings-status" role="status"></p>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="optBackup"></h2>
+        <p class="muted" data-i18n="optBackupNote"></p>
+        <div class="field">
+          <button id="export" type="button" data-i18n="optExport"></button>
+          <label class="button" for="import-file" data-i18n="optImport"></label>
+          <input id="import-file" type="file" accept="application/json,.json" hidden />
+          <label><input id="import-settings" type="checkbox" /> <span data-i18n="optImportSettings"></span></label>
+        </div>
+        <p class="status" id="backup-status" role="status"></p>
+      </section>
+
+      <p class="muted footnote" data-i18n="optPrivacy"></p>
+    </main>
+
+    <script src="../core/segments.js"></script>
+    <script src="../core/schema.js"></script>
+    <script src="../core/storage.js"></script>
+    <script src="../core/i18n.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

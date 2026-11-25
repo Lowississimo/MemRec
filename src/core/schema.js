@@ -1,0 +1,192 @@
+/*
+ * MEMREC — stored data shapes, defaults, validation and backup files.
+ *
+ * Storage layout (chrome.storage.local):
+ *   "settings"        -> Settings
+ *   "video:<videoId>" -> VideoRecord { id, title, duration, segments, updatedAt }
+ *
+ * Everything read from storage or from an imported file goes through the
+ * sanitize* functions, so a broken or hand-edited file cannot crash the UI.
+ */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else (root.MemRec = root.MemRec || {}).schema = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const APP = 'memrec';
+  const SCHEMA_VERSION = 1;
+  const VIDEO_PREFIX = 'video:';
+  const STATUSES = ['learned', 'shaky', 'new'];
+  const PAUSE_MODES = ['auto', 'fixed', 'off'];
+
+  const DEFAULT_SETTINGS = Object.freeze({
+    pauseMode: 'auto', // wait as long as the segment itself
+    pauseMultiplier: 1,
+    pauseSeconds: 3,
+    brush: 'new', // status used when a segment is saved with the keyboard
+    showLayer: true,
+    panelCollapsed: false,
+  });
+
+  function videoKey(id) {
+    return VIDEO_PREFIX + id;
+  }
+
+  function isVideoKey(key) {
+    return typeof key === 'string' && key.startsWith(VIDEO_PREFIX);
+  }
+
+  /** YouTube video ids are 11 characters of [A-Za-z0-9_-]. */
+  function isVideoId(id) {
+    return typeof id === 'string' && /^[A-Za-z0-9_-]{11}$/.test(id);
+  }
+
+  function clampNumber(value, min, max, fallback) {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.min(max, Math.max(min, n));
+  }
+
+  function sanitizeSettings(raw) {
+    const s = raw && typeof raw === 'object' ? raw : {};
+    return {
+      pauseMode: PAUSE_MODES.includes(s.pauseMode) ? s.pauseMode : DEFAULT_SETTINGS.pauseMode,
+      pauseMultiplier: clampNumber(s.pauseMultiplier, 0.1, 5, DEFAULT_SETTINGS.pauseMultiplier),
+      pauseSeconds: clampNumber(s.pauseSeconds, 0, 120, DEFAULT_SETTINGS.pauseSeconds),
+      brush: STATUSES.includes(s.brush) ? s.brush : DEFAULT_SETTINGS.brush,
+      showLayer: typeof s.showLayer === 'boolean' ? s.showLayer : DEFAULT_SETTINGS.showLayer,
+      panelCollapsed:
+        typeof s.panelCollapsed === 'boolean' ? s.panelCollapsed : DEFAULT_SETTINGS.panelCollapsed,
+    };
+  }
+
+  function sanitizeSegment(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const start = Number(raw.start);
+    const end = Number(raw.end);
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start) return null;
+    if (!STATUSES.includes(raw.status)) return null;
+    const id = typeof raw.id === 'string' && raw.id.length > 0 && raw.id.length <= 64 ? raw.id : null;
+    if (!id) return null;
+    const time = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : 0);
+    return {
+      id,
+      start,
+      end,
+      status: raw.status,
+      plays: Number.isInteger(raw.plays) && raw.plays >= 0 ? raw.plays : 0,
+      createdAt: time(raw.createdAt),
+      updatedAt: time(raw.updatedAt),
+    };
+  }
+
+  /** Drops invalid segments and any segment overlapping an earlier one. */
+  function sanitizeSegments(list) {
+    if (!Array.isArray(list)) return [];
+    const valid = list.map(sanitizeSegment).filter(Boolean);
+    valid.sort((a, b) => a.start - b.start || a.end - b.end);
+    const out = [];
+    const ids = new Set();
+    for (const s of valid) {
+      const prev = out[out.length - 1];
+      if (prev && s.start < prev.end) continue;
+      if (ids.has(s.id)) continue;
+      ids.add(s.id);
+      out.push(s);
+    }
+    return out;
+  }
+
+  function sanitizeVideo(raw) {
+    if (!raw || typeof raw !== 'object' || !isVideoId(raw.id)) return null;
+    const duration = Number(raw.duration);
+    return {
+      id: raw.id,
+      title: typeof raw.title === 'string' ? raw.title.slice(0, 300) : '',
+      duration: Number.isFinite(duration) && duration > 0 ? duration : 0,
+      segments: sanitizeSegments(raw.segments),
+      updatedAt: Number.isFinite(Number(raw.updatedAt)) ? Number(raw.updatedAt) : 0,
+    };
+  }
+
+  function emptyVideo(id) {
+    return { id, title: '', duration: 0, segments: [], updatedAt: 0 };
+  }
+
+  function buildBackup(videos, settings, now = Date.now()) {
+    return {
+      app: APP,
+      schema: SCHEMA_VERSION,
+      exportedAt: new Date(now).toISOString(),
+      settings: sanitizeSettings(settings),
+      videos: videos.map(sanitizeVideo).filter(Boolean),
+    };
+  }
+
+  /**
+   * Parse a backup file's text. Throws an Error with a `code` of
+   * 'json' | 'format' | 'version' so the UI can show a helpful message.
+   */
+  function parseBackup(text) {
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch (_) {
+      throw Object.assign(new Error('Not valid JSON'), { code: 'json' });
+    }
+    if (!data || data.app !== APP || !Array.isArray(data.videos)) {
+      throw Object.assign(new Error('Not a MEMREC backup'), { code: 'format' });
+    }
+    if (!Number.isInteger(data.schema) || data.schema > SCHEMA_VERSION) {
+      throw Object.assign(new Error('Backup is from a newer version'), { code: 'version' });
+    }
+    return {
+      settings: sanitizeSettings(data.settings),
+      videos: data.videos.map(sanitizeVideo).filter(Boolean),
+    };
+  }
+
+  /**
+   * Decide what an import changes. For a video present in both, the record
+   * with the newer updatedAt wins. Returns the records to write and counts.
+   */
+  function planImport(existingById, incoming) {
+    const writes = [];
+    let added = 0;
+    let updated = 0;
+    let skipped = 0;
+    for (const video of incoming) {
+      const current = existingById[video.id];
+      if (!current) {
+        writes.push(video);
+        added += 1;
+      } else if (video.updatedAt > current.updatedAt) {
+        writes.push(video);
+        updated += 1;
+      } else {
+        skipped += 1;
+      }
+    }
+    return { writes, added, updated, skipped };
+  }
+
+  return {
+    APP,
+    SCHEMA_VERSION,
+    VIDEO_PREFIX,
+    DEFAULT_SETTINGS,
+    videoKey,
+    isVideoKey,
+    isVideoId,
+    sanitizeSettings,
+    sanitizeSegment,
+    sanitizeSegments,
+    sanitizeVideo,
+    emptyVideo,
+    buildBackup,
+    parseBackup,
+    planImport,
+  };
+});

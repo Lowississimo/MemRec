@@ -1,0 +1,14 @@
+{
+  "name": "memrec",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Chrome extension: a memorization map for YouTube videos.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.cjs\"",
+    "pack": "node scripts/pack.mjs"
+  }
+}

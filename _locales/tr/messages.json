@@ -1,0 +1,301 @@
+{
+  "extName": {
+    "message": "MEMREC – YouTube ezber haritası"
+  },
+  "extDescription": {
+    "message": "YouTube videolarında ezberlediğin kısımları yeşil, turuncu, kırmızı işaretle; arada bekleyen döngüyle tekrar et."
+  },
+  "actionTitle": {
+    "message": "MEMREC kütüphanesini aç"
+  },
+  "statusLearned": {
+    "message": "Ezberlendi"
+  },
+  "statusShaky": {
+    "message": "Karıştırıyorum"
+  },
+  "statusNew": {
+    "message": "Ezberlenmedi"
+  },
+  "showOnBar": {
+    "message": "Çubukta göster"
+  },
+  "openLibrary": {
+    "message": "Kütüphane"
+  },
+  "cancelMark": {
+    "message": "İptal"
+  },
+  "brushLabel": {
+    "message": "Yeni kısımları kaydet:"
+  },
+  "stopLoop": {
+    "message": "Durdur"
+  },
+  "pauseLabel": {
+    "message": "Her tekrardan sonra bekle:"
+  },
+  "pauseAuto": {
+    "message": "Kısım süresi kadar ×"
+  },
+  "pauseFixed": {
+    "message": "Sabit süre"
+  },
+  "pauseOff": {
+    "message": "Bekleme yok"
+  },
+  "seconds": {
+    "message": "sn"
+  },
+  "segmentsList": {
+    "message": "İşaretli kısımlar"
+  },
+  "emptyList": {
+    "message": "Bu videoda henüz işaretli kısım yok."
+  },
+  "shortcutsTitle": {
+    "message": "Klavye kısayolları"
+  },
+  "shortcutA": {
+    "message": "kısmın başlangıcını işaretle"
+  },
+  "shortcutB": {
+    "message": "bitişini işaretle ve kaydet"
+  },
+  "shortcutCycle": {
+    "message": "çalan kısmın rengini değiştir"
+  },
+  "shortcutLoop": {
+    "message": "çalan kısmı döngüye al ya da döngüyü durdur"
+  },
+  "shortcutEsc": {
+    "message": "işaretlemeyi iptal et ya da döngüyü durdur"
+  },
+  "shortcutAltClick": {
+    "message": "Alt + ilerleme çubuğuna tıkla: tıkladığın kısmı döngüye al"
+  },
+  "setStart": {
+    "message": "Başlangıç"
+  },
+  "setEnd": {
+    "message": "Bitiş"
+  },
+  "rowSeek": {
+    "message": "Başına git"
+  },
+  "rowPlays": {
+    "message": "Döngüde $P1$ kez çalındı",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "rowSetStart": {
+    "message": "Başlangıcı şu anki zamana taşı"
+  },
+  "rowSetEnd": {
+    "message": "Bitişi şu anki zamana taşı"
+  },
+  "rowLoop": {
+    "message": "Döngü"
+  },
+  "rowStop": {
+    "message": "Durdur"
+  },
+  "rowDelete": {
+    "message": "Sil"
+  },
+  "summaryEmpty": {
+    "message": "Ezberlemek istediğin kısımları işaretle"
+  },
+  "summary": {
+    "message": "$P1$ kısım · %$P2$ ezberlendi",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "expand": {
+    "message": "Genişlet"
+  },
+  "collapse": {
+    "message": "Daralt"
+  },
+  "markHintIdle": {
+    "message": "Kısmın başında $P1$, sonunda $P2$ tuşuna bas.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "markHintArmed": {
+    "message": "Kısım bitince $P1$ tuşuna bas.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "loopOff": {
+    "message": "Döngü kapalı"
+  },
+  "loopPlaying": {
+    "message": "Döngüde · $P1$ tekrar",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "loopWaiting": {
+    "message": "Sıra sende · $P1$ sn",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "countdownHint": {
+    "message": "Şimdi sen tekrar et · geçmek için tıkla"
+  },
+  "liveNotSupported": {
+    "message": "Canlı yayınlar desteklenmiyor."
+  },
+  "adPlaying": {
+    "message": "Reklam oynuyor. MEMREC reklamdan sonra devam edecek."
+  },
+  "toastNoStart": {
+    "message": "Önce başlangıcı işaretle."
+  },
+  "toastTooShort": {
+    "message": "Bu kısım çok kısa."
+  },
+  "toastNoSegmentHere": {
+    "message": "Burada işaretli bir kısım yok."
+  },
+  "toastDeleted": {
+    "message": "Kısım silindi."
+  },
+  "undo": {
+    "message": "Geri al"
+  },
+  "optTitle": {
+    "message": "MEMREC kütüphanesi"
+  },
+  "optTagline": {
+    "message": "YouTube videoların için ezber haritan."
+  },
+  "optHowTo": {
+    "message": "Nasıl kullanılır?"
+  },
+  "optStep1": {
+    "message": "Bir YouTube videosu aç. MEMREC paneli videonun altında çıkar."
+  },
+  "optStep2": {
+    "message": "Bir kısmı işaretle: başladığı yerde Başlangıç, bittiği yerde Bitiş tuşuna bas ya da paneldeki düğmeleri kullan."
+  },
+  "optStep3": {
+    "message": "Döngüye al. Her tekrardan sonra video bekler, sen de kısmı sesli tekrar edersin."
+  },
+  "optStep4": {
+    "message": "Öğrendikçe rengini değiştir. Renkler videonun ilerleme çubuğunda görünür."
+  },
+  "optLibrary": {
+    "message": "Videolar"
+  },
+  "optEmpty": {
+    "message": "Henüz video yok. Bir YouTube videosu açıp bir kısım işaretle."
+  },
+  "optVideosCount": {
+    "message": "$P1$ video",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optSegmentsCount": {
+    "message": "$P1$ kısım",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optLearnedOf": {
+    "message": "$P2$ içinden $P1$ ezberlendi",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "optDelete": {
+    "message": "Sil"
+  },
+  "optConfirmDelete": {
+    "message": "Silmek için tekrar tıkla"
+  },
+  "optSettings": {
+    "message": "Ayarlar"
+  },
+  "optPauseHelp": {
+    "message": "“Kısım süresi kadar”, tekrar etmen için kısmın kendisi kadar süre verir. ×1,5 biraz daha fazla süre verir."
+  },
+  "optSaved": {
+    "message": "Kaydedildi."
+  },
+  "optBackup": {
+    "message": "Yedek"
+  },
+  "optBackupNote": {
+    "message": "İşaretlerin sadece bu tarayıcıda saklanır. Eklentiyi kaldırırsan ya da tarayıcıyı sıfırlarsan silinir, bu yüzden arada bir yedek indir."
+  },
+  "optExport": {
+    "message": "Yedeği indir"
+  },
+  "optImport": {
+    "message": "Dosyadan geri yükle"
+  },
+  "optImportSettings": {
+    "message": "Ayarları da geri yükle"
+  },
+  "optImportResult": {
+    "message": "$P1$ eklendi, $P2$ güncellendi, $P3$ değişmedi.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      }
+    }
+  },
+  "optImportErrorJson": {
+    "message": "Bu dosya okunamadı."
+  },
+  "optImportErrorFormat": {
+    "message": "Bu bir MEMREC yedek dosyası değil."
+  },
+  "optImportErrorVersion": {
+    "message": "Bu yedek daha yeni bir MEMREC sürümünden. Önce eklentiyi güncelle."
+  },
+  "optPrivacy": {
+    "message": "MEMREC verilerini hiçbir yere göndermez. Her şey bu tarayıcıda kalır."
+  }
+}

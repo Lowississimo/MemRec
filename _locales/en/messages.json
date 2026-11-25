@@ -1,0 +1,301 @@
+{
+  "extName": {
+    "message": "MEMREC – YouTube memorization map"
+  },
+  "extDescription": {
+    "message": "Mark the parts of a YouTube video you are memorizing in green, orange or red, and loop them with a pause to repeat."
+  },
+  "actionTitle": {
+    "message": "Open the MEMREC library"
+  },
+  "statusLearned": {
+    "message": "Memorized"
+  },
+  "statusShaky": {
+    "message": "Mixing up"
+  },
+  "statusNew": {
+    "message": "Not yet"
+  },
+  "showOnBar": {
+    "message": "Show on bar"
+  },
+  "openLibrary": {
+    "message": "Library"
+  },
+  "cancelMark": {
+    "message": "Cancel"
+  },
+  "brushLabel": {
+    "message": "Save new parts as:"
+  },
+  "stopLoop": {
+    "message": "Stop"
+  },
+  "pauseLabel": {
+    "message": "Pause after each pass:"
+  },
+  "pauseAuto": {
+    "message": "As long as the part ×"
+  },
+  "pauseFixed": {
+    "message": "Fixed time"
+  },
+  "pauseOff": {
+    "message": "No pause"
+  },
+  "seconds": {
+    "message": "s"
+  },
+  "segmentsList": {
+    "message": "Marked parts"
+  },
+  "emptyList": {
+    "message": "No marked parts in this video yet."
+  },
+  "shortcutsTitle": {
+    "message": "Keyboard shortcuts"
+  },
+  "shortcutA": {
+    "message": "mark where a part starts"
+  },
+  "shortcutB": {
+    "message": "mark where it ends and save it"
+  },
+  "shortcutCycle": {
+    "message": "change the colour of the part being played"
+  },
+  "shortcutLoop": {
+    "message": "loop the part being played, or stop the loop"
+  },
+  "shortcutEsc": {
+    "message": "cancel marking, or stop the loop"
+  },
+  "shortcutAltClick": {
+    "message": "Alt + click on the progress bar: loop the part you clicked"
+  },
+  "setStart": {
+    "message": "Start"
+  },
+  "setEnd": {
+    "message": "End"
+  },
+  "rowSeek": {
+    "message": "Jump to the start"
+  },
+  "rowPlays": {
+    "message": "Played $P1$ times in a loop",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "rowSetStart": {
+    "message": "Move the start to the current time"
+  },
+  "rowSetEnd": {
+    "message": "Move the end to the current time"
+  },
+  "rowLoop": {
+    "message": "Loop"
+  },
+  "rowStop": {
+    "message": "Stop"
+  },
+  "rowDelete": {
+    "message": "Delete"
+  },
+  "summaryEmpty": {
+    "message": "Mark the parts you want to memorize"
+  },
+  "summary": {
+    "message": "$P1$ parts · $P2$% memorized",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "expand": {
+    "message": "Expand"
+  },
+  "collapse": {
+    "message": "Collapse"
+  },
+  "markHintIdle": {
+    "message": "Press $P1$ where a part starts and $P2$ where it ends.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "markHintArmed": {
+    "message": "Press $P1$ when the part ends.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "loopOff": {
+    "message": "Loop off"
+  },
+  "loopPlaying": {
+    "message": "Looping · $P1$ passes",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "loopWaiting": {
+    "message": "Your turn · $P1$ s",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "countdownHint": {
+    "message": "Repeat it now · click to skip"
+  },
+  "liveNotSupported": {
+    "message": "Live streams are not supported."
+  },
+  "adPlaying": {
+    "message": "An ad is playing. MEMREC will be back after it."
+  },
+  "toastNoStart": {
+    "message": "Mark the start first."
+  },
+  "toastTooShort": {
+    "message": "That part is too short."
+  },
+  "toastNoSegmentHere": {
+    "message": "There is no marked part here."
+  },
+  "toastDeleted": {
+    "message": "Part deleted."
+  },
+  "undo": {
+    "message": "Undo"
+  },
+  "optTitle": {
+    "message": "MEMREC library"
+  },
+  "optTagline": {
+    "message": "Your memorization map for YouTube videos."
+  },
+  "optHowTo": {
+    "message": "How it works"
+  },
+  "optStep1": {
+    "message": "Open a YouTube video. The MEMREC panel appears under it."
+  },
+  "optStep2": {
+    "message": "Mark a part: press the Start key where it begins and the End key where it ends, or use the buttons in the panel."
+  },
+  "optStep3": {
+    "message": "Loop it. After each pass the video waits, so you can repeat the part out loud."
+  },
+  "optStep4": {
+    "message": "Change its colour as you learn it. The colours show on the video's progress bar."
+  },
+  "optLibrary": {
+    "message": "Videos"
+  },
+  "optEmpty": {
+    "message": "No videos yet. Open a YouTube video and mark a part."
+  },
+  "optVideosCount": {
+    "message": "$P1$ videos",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optSegmentsCount": {
+    "message": "$P1$ parts",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optLearnedOf": {
+    "message": "$P1$ of $P2$ memorized",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "optDelete": {
+    "message": "Delete"
+  },
+  "optConfirmDelete": {
+    "message": "Click again to delete"
+  },
+  "optSettings": {
+    "message": "Settings"
+  },
+  "optPauseHelp": {
+    "message": "“As long as the part” gives you as much time to repeat as the part itself lasts. ×1.5 gives you a little more."
+  },
+  "optSaved": {
+    "message": "Saved."
+  },
+  "optBackup": {
+    "message": "Backup"
+  },
+  "optBackupNote": {
+    "message": "Your marks are stored only in this browser. If you remove the extension or reset the browser they are gone, so download a backup now and then."
+  },
+  "optExport": {
+    "message": "Download backup"
+  },
+  "optImport": {
+    "message": "Restore from file"
+  },
+  "optImportSettings": {
+    "message": "Also restore settings"
+  },
+  "optImportResult": {
+    "message": "$P1$ added, $P2$ updated, $P3$ unchanged.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      }
+    }
+  },
+  "optImportErrorJson": {
+    "message": "This file can't be read."
+  },
+  "optImportErrorFormat": {
+    "message": "This is not a MEMREC backup file."
+  },
+  "optImportErrorVersion": {
+    "message": "This backup is from a newer version of MEMREC. Update the extension first."
+  },
+  "optPrivacy": {
+    "message": "MEMREC does not send your data anywhere. Everything stays in this browser."
+  }
+}

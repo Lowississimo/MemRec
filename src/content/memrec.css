@@ -1,0 +1,103 @@
+/* MEMREC — styles injected into YouTube pages. Every class is prefixed with memrec-. */
+
+.memrec-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none; /* clicks still reach YouTube's seek bar */
+  z-index: 40;
+}
+.memrec-layer.memrec-hidden {
+  display: none;
+}
+.memrec-segments {
+  position: absolute;
+  inset: 0;
+}
+.memrec-seg {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  box-sizing: border-box;
+  border-left: 1px solid rgba(0, 0, 0, 0.45);
+  opacity: 0.95;
+}
+.memrec-learned {
+  background: #22c55e;
+}
+.memrec-shaky {
+  background: #f59e0b;
+}
+.memrec-new {
+  background: #ef4444;
+}
+.memrec-active {
+  box-shadow: inset 0 0 0 1px #fff;
+  animation: memrec-pulse 1.2s ease-in-out infinite;
+}
+@keyframes memrec-pulse {
+  50% {
+    opacity: 0.6;
+  }
+}
+.memrec-preview {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.9) 0 4px,
+    rgba(255, 255, 255, 0.35) 4px 8px
+  );
+}
+.memrec-playhead {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  margin-left: -1px;
+  background: #fff;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.9);
+}
+.memrec-preview[hidden],
+.memrec-playhead[hidden] {
+  display: none;
+}
+
+/* While MEMREC is on, YouTube's red "played" bar turns white so that red
+   always means "not memorized yet". */
+#movie_player.memrec-on .ytp-play-progress,
+#movie_player.memrec-on .ytp-scrubber-button {
+  background: #f1f1f1 !important;
+}
+
+.memrec-countdown {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 22px;
+  border-radius: 14px;
+  background: rgba(15, 15, 15, 0.8);
+  color: #fff;
+  font: 500 14px/1.3 Roboto, Arial, sans-serif;
+  cursor: pointer;
+  user-select: none;
+}
+.memrec-countdown[hidden] {
+  display: none;
+}
+.memrec-count-num {
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.memrec-count-hint {
+  font-size: 12px;
+  opacity: 0.75;
+}
