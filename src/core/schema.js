@@ -100,7 +100,7 @@
     };
   }
 
-  /** Drops invalid segments and any segment overlapping an earlier one. */
+  /** Drops invalid segments and repeated ids. Overlaps are allowed (layers). */
   function sanitizeSegments(list) {
     if (!Array.isArray(list)) return [];
     const valid = list.map(sanitizeSegment).filter(Boolean);
@@ -108,8 +108,6 @@
     const out = [];
     const ids = new Set();
     for (const s of valid) {
-      const prev = out[out.length - 1];
-      if (prev && s.start < prev.end) continue;
       if (ids.has(s.id)) continue;
       ids.add(s.id);
       out.push(s);

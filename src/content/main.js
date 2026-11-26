@@ -43,6 +43,7 @@
     saveTimer: 0,
     lastLoopKey: '',
     undo: null,
+    history: { past: [], future: [] }, // Ctrl+Z / Ctrl+Y: { segments, flags } snapshots
     drag: null, // { id, which, time, deleting, buttons } while an edge is dragged
     scrubbing: false, // left button held on YouTube's bar
     scrubTarget: null,
@@ -184,9 +185,40 @@
 
   // ---------------------------------------------------------------- saving
 
-  /** Replace the segment list, redraw, and save shortly after. */
-  function commit(list) {
+  const HISTORY_MAX = 100;
+
+  /** Remember the parts and flags as they are now, before a change Ctrl+Z can take back. */
+  function remember() {
     if (!app.record) return;
+    const h = app.history;
+    h.past.push({ segments: app.record.segments, flags: app.record.flags || [] });
+    if (h.past.length > HISTORY_MAX) h.past.shift();
+    h.future = [];
+  }
+
+  /** Ctrl+Z (back = true) or Ctrl+Y / Ctrl+Shift+Z. */
+  function stepHistory(back) {
+    const h = app.history;
+    const from = back ? h.past : h.future;
+    const to = back ? h.future : h.past;
+    if (!app.record || from.length === 0) {
+      panel.toast(t(back ? 'toastNothingToUndo' : 'toastNothingToRedo'));
+      return;
+    }
+    to.push({ segments: app.record.segments, flags: app.record.flags || [] });
+    const snap = from.pop();
+    app.record = { ...app.record, flags: snap.flags };
+    commit(snap.segments, { history: false });
+    panel.toast(t(back ? 'toastUndone' : 'toastRedone'));
+  }
+
+  /**
+   * Replace the segment list, redraw, and save shortly after.
+   * opts.history = false for changes Ctrl+Z should skip (play counts).
+   */
+  function commit(list, opts = {}) {
+    if (!app.record) return;
+    if (opts.history !== false) remember();
     app.record = {
       ...app.record,
       segments: list,
@@ -210,6 +242,7 @@
   /** Replace the flag list, redraw, and save shortly after. */
   function commitFlags(list) {
     if (!app.record) return;
+    remember();
     app.record = {
       ...app.record,
       flags: schema.sanitizeFlags(list),
@@ -403,7 +436,7 @@
   function chainSegment() {
     const upto = chainParts().slice(0, app.chain ? app.chain.step : 0);
     if (upto.length === 0) return null;
-    return { id: CHAIN_ID, start: upto[0].start, end: upto[upto.length - 1].end };
+    return { id: CHAIN_ID, start: upto[0].start, end: Math.max(...upto.map((s) => s.end)) };
   }
 
   function chainInfo() {
@@ -438,7 +471,7 @@
     // Every part heard in this pass counts as played.
     let list = segments();
     for (const s of chainParts().slice(0, c.step)) list = S.addPlay(list, s.id);
-    commit(list);
+    commit(list, { history: false });
     if (!app.chain) return; // the parts were deleted meanwhile
     c.passes += 1;
     if (c.passes < app.settings.chainRepeats) return;
@@ -471,10 +504,7 @@
     panel.toast(t('toastDeleted'), {
       label: t('undo'),
       run: () => {
-        // Put it back only if nothing has been painted over that range meanwhile.
-        if (!segments().some((s) => s.start < seg.end && s.end > seg.start)) {
-          commit([...segments(), seg].sort((x, y) => x.start - y.start));
-        }
+        if (!S.find(segments(), seg.id)) commit([...segments(), seg].sort((x, y) => x.start - y.start));
       },
     });
   }
@@ -520,7 +550,7 @@
 
   function onPass(id) {
     if (id === CHAIN_ID) chainPass();
-    else commit(S.addPlay(segments(), id));
+    else commit(S.addPlay(segments(), id), { history: false });
   }
 
   // ---------------------------------------------------------------- page wiring
@@ -530,6 +560,7 @@
     looper.stop();
     app.videoId = id;
     app.record = null;
+    app.history = { past: [], future: [] };
     app.armedA = null;
     app.drag = null;
     app.scrubbing = false;
@@ -637,6 +668,17 @@
   }
 
   function onKeyDown(e) {
+    // Ctrl+Z undoes the last change to parts and flags; Ctrl+Y or Ctrl+Shift+Z redoes it.
+    if (!app.off && app.videoId && (e.ctrlKey || e.metaKey) && !e.altKey && !app.drag && !yt.isTyping(e)) {
+      const undo = e.code === 'KeyZ' && !e.shiftKey;
+      const redo = e.code === 'KeyY' || (e.code === 'KeyZ' && e.shiftKey);
+      if (undo || redo) {
+        stepHistory(undo);
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+    }
     if (app.off || !app.videoId || e.ctrlKey || e.metaKey || e.altKey || yt.isTyping(e)) return;
     let handled = true;
     if (app.drag) {

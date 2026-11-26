@@ -33,6 +33,7 @@ Works in Chrome, Edge, Brave and other Chromium browsers (version 116+).
 | `` ` `` | `"` | Change the colour of the part being played |
 | `J` | `J` | Loop the part being played / stop (on empty space J keeps YouTube's "back 10 s") |
 | `B` | `B` | Put a flag on an important moment / remove the flag there |
+| `Ctrl` + `Z` | `Ctrl` + `Z` | Undo the last change to parts and flags (`Ctrl` + `Y` redoes it) |
 | `Esc` | `Esc` | Cancel marking / stop the loop |
 | `Alt` + click on the bar | | Loop the part you clicked |
 | Middle button (or `Alt` + left button) + drag on an edge | | Move the edge of a part; drop it onto the other edge to delete the part |

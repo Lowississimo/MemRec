@@ -6,8 +6,9 @@
  *
  * A "segment" is a marked range of a video with a memorization status:
  *   { id, start, end, status, plays, createdAt, updatedAt }
- * Times are in seconds. Every moment of a video has at most one status:
- * painting a new range over existing ones trims or splits them.
+ * Times are in seconds. Parts may overlap: they stack like layers, the
+ * newest (latest createdAt) on top. Overlapping never cuts or merges the
+ * part underneath; what shows at a moment is the top part there.
  */
 (function (root, factory) {
   const api = factory();
@@ -64,12 +65,18 @@
     return list.slice().sort((x, y) => x.start - y.start || x.end - y.end);
   }
 
+  /** Bottom to top: oldest first; equal times keep their list order. */
+  function layerOrder(list) {
+    return list
+      .map((s, i) => [s, i])
+      .sort((x, y) => (x[0].createdAt || 0) - (y[0].createdAt || 0) || x[1] - y[1])
+      .map((x) => x[0]);
+  }
+
   /**
-   * Paint a range with a status onto the timeline.
-   *
-   * Existing segments that overlap the new range are trimmed; a segment that
-   * fully contains it is split in two. Returns the new list (sorted) and the
-   * created segment. The input list is not modified.
+   * Add a part on top of the others. Parts underneath are left as they are.
+   * Returns the new list (sorted by start) and the created segment. The input
+   * list is not modified.
    *
    * opts: { duration, now, makeId }
    */
@@ -81,21 +88,7 @@
     const status = input.status ?? 'new';
     if (!isStatus(status)) throw new TypeError('Unknown status: ' + status);
 
-    const out = [];
-    for (const seg of segments) {
-      if (seg.end <= range.start || seg.start >= range.end) {
-        out.push(seg);
-        continue;
-      }
-      const keepsLeft = seg.start < range.start && range.start - seg.start >= MIN_LENGTH;
-      const keepsRight = seg.end > range.end && seg.end - range.end >= MIN_LENGTH;
-      if (keepsLeft) out.push({ ...seg, end: range.start, updatedAt: now });
-      if (keepsRight) {
-        // When the old segment is split in two, the right half needs its own id.
-        out.push({ ...seg, id: keepsLeft ? newId() : seg.id, start: range.end, updatedAt: now });
-      }
-    }
-
+    const out = segments.slice();
     const created = {
       id: input.id || newId(),
       start: range.start,
@@ -109,7 +102,7 @@
     return { segments: sort(out), segment: created };
   }
 
-  /** Move a segment's bounds. Other segments under the new range are trimmed. */
+  /** Move a segment's bounds. It keeps its layer; other parts are not touched. */
   function resize(segments, id, start, end, opts = {}) {
     const seg = find(segments, id);
     if (!seg) throw new RangeError('No segment with id ' + id);
@@ -144,19 +137,35 @@
     return segments.find((s) => s.id === id) || null;
   }
 
-  /** The segment covering time t (start inclusive, end exclusive), or null. */
+  /** The top part covering time t (start inclusive, end exclusive), or null. */
   function at(segments, t) {
-    return segments.find((s) => t >= s.start && t < s.end) || null;
+    const here = layerOrder(segments.filter((s) => t >= s.start && t < s.end));
+    return here.length ? here[here.length - 1] : null;
   }
 
   /**
-   * Totals per status in seconds.
+   * What shows on the bar: the timeline cut at every edge, each piece taking
+   * the status of the top part over it. [{ start, end, status }]
+   */
+  function visible(segments) {
+    const edges = [...new Set(segments.flatMap((s) => [s.start, s.end]))].sort((a, b) => a - b);
+    const out = [];
+    for (let i = 1; i < edges.length; i++) {
+      const top = at(segments, (edges[i - 1] + edges[i]) / 2);
+      if (top) out.push({ start: edges[i - 1], end: edges[i], status: top.status });
+    }
+    return out;
+  }
+
+  /**
+   * Totals per status in seconds, counting only what shows (the top part
+   * where parts overlap), so overlapping time is not counted twice.
    * learnedShare = learned / marked time; coverage = marked time / duration;
    * videoShare = learned / duration (how much of the whole video is memorized).
    */
   function stats(segments, duration) {
     const totals = { learned: 0, shaky: 0, new: 0 };
-    for (const s of segments) {
+    for (const s of visible(segments)) {
       if (isStatus(s.status)) totals[s.status] += s.end - s.start;
     }
     const marked = totals.learned + totals.shaky + totals.new;
@@ -173,10 +182,10 @@
     };
   }
 
-  /** Percent positions for drawing segments on a bar of the given duration. */
+  /** Percent positions for drawing segments on a bar, bottom layer first. */
   function toPercent(segments, duration) {
     if (!(Number.isFinite(duration) && duration > 0)) return [];
-    return segments
+    return layerOrder(segments)
       .filter((s) => s.end > 0 && s.start < duration)
       .map((s) => {
         const a = Math.max(0, s.start) / duration;
@@ -221,6 +230,8 @@
     remove,
     find,
     at,
+    layerOrder,
+    visible,
     stats,
     toPercent,
     formatTime,

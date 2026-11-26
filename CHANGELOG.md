@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Parts can overlap: a new part goes on top as a layer and no longer cuts or merges the part underneath.
+- Ctrl + Z undoes the last change to parts and flags; Ctrl + Y (or Ctrl + Shift + Z) redoes it.
 - Library page (popup → Library): every studied video as a grid of thumbnails with its memorization map, share learned and clickable flag/label tags; filter and sort.
 - R marks the start of a part; the next R marks its end (replaces the [ and ] keys).
 - Middle button + drag on the progress bar moves the edge of a part. Dropping one edge onto the other deletes the part (with undo).

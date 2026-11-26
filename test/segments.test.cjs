@@ -24,79 +24,57 @@ test('paint rejects ranges that are too short or invalid', () => {
   assert.throws(() => S.paint([], { start: 1, end: 9, status: 'blue' }, opts()), TypeError);
 });
 
-test('painting over the end of a segment trims it', () => {
-  let list = S.paint([], { start: 10, end: 20, status: 'learned' }, opts()).segments;
-  list = S.paint(list, { start: 15, end: 25, status: 'shaky' }, opts()).segments;
+const at = (now) => opts({ now });
+
+test('a new part goes on top and leaves the one underneath whole', () => {
+  let list = S.paint([], { start: 10, end: 20, status: 'learned' }, at(1)).segments;
+  list = S.paint(list, { start: 15, end: 25, status: 'shaky' }, at(2)).segments;
   assert.deepEqual(ranges(list), [
-    [10, 15, 'learned'],
+    [10, 20, 'learned'],
     [15, 25, 'shaky'],
   ]);
+  assert.equal(S.at(list, 17).status, 'shaky'); // the newer one shows
+  assert.equal(S.at(list, 12).status, 'learned');
+  assert.deepEqual(
+    S.visible(list).map((p) => [p.start, p.end, p.status]),
+    [
+      [10, 15, 'learned'],
+      [15, 25, 'shaky'],
+    ]
+  );
 });
 
-test('painting over the start of a segment trims it', () => {
-  let list = S.paint([], { start: 10, end: 20, status: 'learned' }, opts()).segments;
-  list = S.paint(list, { start: 5, end: 12, status: 'new' }, opts()).segments;
-  assert.deepEqual(ranges(list), [
-    [5, 12, 'new'],
-    [12, 20, 'learned'],
-  ]);
+test('changing a status does not change the layer order', () => {
+  let list = S.paint([], { start: 0, end: 60, status: 'new' }, at(1)).segments;
+  list = S.paint(list, { start: 20, end: 30, status: 'learned' }, at(2)).segments;
+  const bottom = list[0].id;
+  list = S.setStatus(list, bottom, 'learned', 3);
+  assert.equal(S.at(list, 25).id, list[1].id);
+  assert.equal(list.length, 2); // nothing merged
+  assert.deepEqual(S.toPercent(list, 100).map((p) => p.id), [bottom, list[1].id]);
 });
 
-test('painting inside a segment splits it and gives the right half a new id', () => {
-  let list = S.paint([], { start: 0, end: 60, status: 'new' }, opts()).segments;
-  const originalId = list[0].id;
-  const res = S.paint(list, { start: 20, end: 30, status: 'learned' }, opts());
-  assert.deepEqual(ranges(res.segments), [
-    [0, 20, 'new'],
-    [20, 30, 'learned'],
-    [30, 60, 'new'],
-  ]);
-  const [left, , right] = res.segments;
-  assert.equal(left.id, originalId);
-  assert.notEqual(right.id, originalId);
-  assert.equal(new Set(res.segments.map((s) => s.id)).size, 3);
-});
-
-test('painting over whole segments replaces them', () => {
-  let list = S.paint([], { start: 10, end: 20, status: 'learned' }, opts()).segments;
-  list = S.paint(list, { start: 30, end: 40, status: 'shaky' }, opts()).segments;
-  list = S.paint(list, { start: 5, end: 45, status: 'new' }, opts()).segments;
-  assert.deepEqual(ranges(list), [[5, 45, 'new']]);
-});
-
-test('slivers shorter than MIN_LENGTH are dropped', () => {
-  let list = S.paint([], { start: 10, end: 20, status: 'learned' }, opts()).segments;
-  list = S.paint(list, { start: 10.1, end: 19.9, status: 'shaky' }, opts()).segments;
-  assert.deepEqual(ranges(list), [[10.1, 19.9, 'shaky']]);
-});
-
-test('paint never leaves overlaps (randomized)', () => {
-  const statuses = S.STATUSES;
-  let list = [];
-  let seed = 42;
-  const rand = () => ((seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31);
-  for (let i = 0; i < 500; i++) {
-    const a = rand() * 300;
-    const b = a + 0.3 + rand() * 40;
-    list = S.paint(list, { start: a, end: b, status: statuses[i % 3] }, opts({ duration: 300 })).segments;
-    for (let j = 1; j < list.length; j++) {
-      assert.ok(list[j - 1].end <= list[j].start + 1e-9, 'overlap after step ' + i);
-    }
-    for (const s of list) assert.ok(s.end - s.start >= S.MIN_LENGTH - 1e-9);
-    assert.equal(new Set(list.map((s) => s.id)).size, list.length);
-  }
-});
-
-test('resize moves bounds and trims neighbours', () => {
-  let list = S.paint([], { start: 0, end: 10, status: 'new' }, opts()).segments;
-  list = S.paint(list, { start: 10, end: 20, status: 'learned' }, opts()).segments;
+test('resize keeps the layer and does not cut neighbours', () => {
+  let list = S.paint([], { start: 0, end: 10, status: 'new' }, at(1)).segments;
+  list = S.paint(list, { start: 10, end: 20, status: 'learned' }, at(2)).segments;
   const id = list[1].id;
-  list = S.resize(list, id, 8, 20, opts()).segments;
+  list = S.resize(list, id, 8, 20, at(3)).segments;
   assert.deepEqual(ranges(list), [
-    [0, 8, 'new'],
+    [0, 10, 'new'],
     [8, 20, 'learned'],
   ]);
-  assert.equal(S.find(list, id).start, 8);
+  assert.equal(S.find(list, id).createdAt, 2);
+  assert.equal(S.at(list, 9).id, id);
+});
+
+test('stats count overlapping time once, by the top part', () => {
+  let list = S.paint([], { start: 0, end: 30, status: 'learned' }, at(1)).segments;
+  list = S.paint(list, { start: 20, end: 40, status: 'new' }, at(2)).segments;
+  const st = S.stats(list, 100);
+  assert.equal(st.learned, 20);
+  assert.equal(st.new, 20);
+  assert.equal(st.marked, 40);
+  assert.equal(st.count, 2);
 });
 
 test('setStatus, nextStatus, addPlay and remove', () => {

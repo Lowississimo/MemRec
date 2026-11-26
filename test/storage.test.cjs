@@ -64,17 +64,17 @@ test('a video with only flags is kept, and flags are cleaned', async () => {
   assert.deepEqual(clean.map((f) => f.id), ['a', 'b']);
 });
 
-test('sanitize drops broken and overlapping segments', () => {
+test('sanitize drops broken segments but keeps overlapping layers', () => {
   const clean = schema.sanitizeSegments([
     seg('a', 0, 10),
-    seg('b', 5, 15), // overlaps a
+    seg('b', 5, 15), // overlaps a: a layer, kept
     seg('c', 20, 10), // end before start
     { ...seg('d', 30, 40), status: 'purple' },
     seg('a', 50, 60), // duplicate id
     seg('e', 70, 80, 'learned'),
     null,
   ]);
-  assert.deepEqual(clean.map((s) => s.id), ['a', 'e']);
+  assert.deepEqual(clean.map((s) => s.id), ['a', 'b', 'e']);
 });
 
 test('invalid video ids are rejected', () => {

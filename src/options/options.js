@@ -185,6 +185,7 @@
       [[key('KeyJ', 'j')], 'shortcutLoop'],
       [['Shift', key('KeyJ', 'j')], 'shortcutChain'],
       [[key('KeyB', 'b')], 'shortcutFlag'],
+      [['Ctrl', key('KeyZ', 'z')], 'shortcutUndo'],
       [['Esc'], 'shortcutEsc'],
       [[t('optMouseAlt')], 'shortcutAltClick'],
       [[t('optMouseMiddle')], 'shortcutMiddleDrag'],

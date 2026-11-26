@@ -438,5 +438,20 @@
         "content": "$1"
       }
     }
+  },
+  "toastUndone": {
+    "message": "Geri alındı"
+  },
+  "toastRedone": {
+    "message": "Yinelendi"
+  },
+  "toastNothingToUndo": {
+    "message": "Geri alınacak bir şey yok"
+  },
+  "toastNothingToRedo": {
+    "message": "Yinelenecek bir şey yok"
+  },
+  "shortcutUndo": {
+    "message": "Son değişikliği geri al (Ctrl + Y yineler)"
   }
 }

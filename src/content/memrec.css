@@ -19,7 +19,7 @@
   height: 100%;
   box-sizing: border-box;
   border-left: 1px solid rgba(0, 0, 0, 0.45);
-  opacity: 0.95;
+  border-right: 1px solid rgba(0, 0, 0, 0.45); /* where a layer ends over another */
 }
 .memrec-learned {
   background: #22c55e;
@@ -195,4 +195,10 @@
 .memrec-count-hint {
   font-size: 12px;
   opacity: 0.75;
+}
+
+/* The part being dragged comes above the layers on top of it. */
+.memrec-seg.memrec-dragging,
+.memrec-seg.memrec-deleting {
+  z-index: 1;
 }

@@ -438,5 +438,20 @@
         "content": "$1"
       }
     }
+  },
+  "toastUndone": {
+    "message": "Undone"
+  },
+  "toastRedone": {
+    "message": "Redone"
+  },
+  "toastNothingToUndo": {
+    "message": "Nothing to undo"
+  },
+  "toastNothingToRedo": {
+    "message": "Nothing to redo"
+  },
+  "shortcutUndo": {
+    "message": "Undo the last change (Ctrl + Y redoes it)"
   }
 }
