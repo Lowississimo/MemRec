@@ -430,5 +430,13 @@
         "content": "$1"
       }
     }
+  },
+  "libDeleted": {
+    "message": "Silindi: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

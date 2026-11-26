@@ -71,7 +71,7 @@
       span.style.width = p.width + '%';
       map.append(span);
     }
-    thumb.append(img, badge);
+    thumb.append(img, badge, trashButton(video));
     if (video.duration) thumb.append(el('span', 'duration', S.formatTime(video.duration, { tenths: false })));
     thumb.append(map);
 
@@ -100,6 +100,54 @@
     const li = el('li');
     li.append(article);
     return li;
+  }
+
+  const SVG = 'http://www.w3.org/2000/svg';
+  function svg(tag, attrs) {
+    const e = document.createElementNS(SVG, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+
+  /** Bin with a lid that opens on hover; shown on the thumbnail's top-left corner. */
+  function trashButton(video) {
+    const btn = el('button', 'trash');
+    btn.type = 'button';
+    btn.title = t('optDelete');
+    btn.setAttribute('aria-label', t('optDelete') + ': ' + (video.title || video.id));
+    const icon = svg('svg', { viewBox: '0 0 24 24', width: '18', height: '18', 'aria-hidden': 'true' });
+    const lid = svg('g', { class: 'lid' });
+    lid.append(svg('path', { d: 'M4 6h16' }), svg('path', { d: 'M9 6V4h6v2' }));
+    icon.append(
+      lid,
+      svg('path', { d: 'M6 9l1 11h10l1-11' }),
+      svg('path', { d: 'M10 12v5M14 12v5' })
+    );
+    btn.append(icon);
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      removeVideo(video, btn.closest('li'));
+    });
+    return btn;
+  }
+
+  let undoTimer = 0;
+  async function removeVideo(video, li) {
+    const copy = structuredClone(video);
+    li.classList.add('leaving');
+    await new Promise((r) => setTimeout(r, 220));
+    await store.deleteVideo(video.id);
+    const bar = $('undo');
+    $('undo-text').textContent = t('libDeleted', [video.title || video.id]);
+    bar.hidden = false;
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(() => (bar.hidden = true), 7000);
+    $('undo-btn').onclick = async () => {
+      clearTimeout(undoTimer);
+      bar.hidden = true;
+      await store.saveVideo(copy);
+    };
   }
 
   function matches(video, terms) {
