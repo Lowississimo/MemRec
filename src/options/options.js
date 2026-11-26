@@ -19,6 +19,7 @@
     pauseSec: $('pause-sec'),
     pauseUnit: $('pause-unit'),
     showLayer: $('show-layer'),
+    chainRepeats: $('chain-repeats'),
     settingsStatus: $('settings-status'),
     exportBtn: $('export'),
     importFile: $('import-file'),
@@ -112,6 +113,7 @@
     els.pauseSec.hidden = settings.pauseMode !== 'fixed';
     els.pauseUnit.hidden = settings.pauseMode !== 'fixed';
     els.showLayer.checked = settings.showLayer;
+    els.chainRepeats.value = String(settings.chainRepeats);
   }
 
   async function saveSettings(patch) {
@@ -181,6 +183,7 @@
       [[key('KeyR', 'r')], 'shortcutMark'],
       [[key('Backquote', '`')], 'shortcutCycle'],
       [[key('KeyJ', 'j')], 'shortcutLoop'],
+      [['Shift', key('KeyJ', 'j')], 'shortcutChain'],
       [[key('KeyB', 'b')], 'shortcutFlag'],
       [['Esc'], 'shortcutEsc'],
       [[t('optMouseAlt')], 'shortcutAltClick'],
@@ -223,6 +226,7 @@
     els.pauseMult.addEventListener('change', () => saveSettings({ pauseMultiplier: Number(els.pauseMult.value) }));
     els.pauseSec.addEventListener('change', () => saveSettings({ pauseSeconds: Number(els.pauseSec.value) }));
     els.showLayer.addEventListener('change', () => saveSettings({ showLayer: els.showLayer.checked }));
+    els.chainRepeats.addEventListener('change', () => saveSettings({ chainRepeats: Number(els.chainRepeats.value) }));
     els.exportBtn.addEventListener('click', exportBackup);
     els.importFile.addEventListener('change', () => {
       const file = els.importFile.files && els.importFile.files[0];

@@ -12,6 +12,12 @@
   const store = M.storage.createStore(chrome.storage.local);
 
   const $ = (id) => document.getElementById(id);
+  let videos = []; // every saved video, most recent first
+
+  function openUrl(url) {
+    chrome.tabs.create({ url });
+    window.close();
+  }
 
   function openPage(hash) {
     chrome.tabs.create({ url: chrome.runtime.getURL('src/options/options.html') + (hash || '') });
@@ -60,6 +66,50 @@
     return li;
   }
 
+  /** One search hit: a flag, a labelled part or a video title; opens the video at that moment. */
+  function hitItem(hit) {
+    const a = document.createElement('a');
+    a.href = M.search.videoUrl(hit.videoId, hit.time);
+    a.className = 'hit';
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      openUrl(a.href);
+    });
+    const line = document.createElement('span');
+    line.className = 'hit-line';
+    const kind = document.createElement('i');
+    kind.className = 'kind ' + (hit.kind === 'part' ? hit.status : hit.kind);
+    const label = document.createElement('span');
+    label.className = 'hit-label';
+    label.textContent = hit.kind === 'video' ? hit.title : hit.label;
+    line.append(kind, label);
+    if (hit.kind !== 'video') {
+      const time = document.createElement('span');
+      time.className = 'hit-time';
+      time.textContent = S.formatTime(hit.time, { tenths: false });
+      line.append(time);
+    }
+    const video = document.createElement('span');
+    video.className = 'hit-video';
+    video.textContent = hit.kind === 'video' ? t('searchVideo') : hit.title;
+    a.append(line, video);
+    const li = document.createElement('li');
+    li.append(a);
+    return li;
+  }
+
+  /** Empty box: the video list. Anything typed: matching flags, labels and titles. */
+  function showSearch() {
+    const query = $('search').value;
+    const searching = query.trim() !== '';
+    const hits = searching ? M.search.search(videos, query) : [];
+    $('results').replaceChildren(...hits.map(hitItem));
+    $('results').hidden = !searching || hits.length === 0;
+    $('no-results').hidden = !searching || hits.length > 0;
+    $('videos').hidden = searching;
+    $('empty').hidden = searching || videos.length > 0;
+  }
+
   function showSettings(settings) {
     const on = settings.enabled;
     $('power').setAttribute('aria-checked', String(on));
@@ -72,14 +122,17 @@
   }
 
   async function render() {
-    const [videos, settings] = await Promise.all([store.listVideos(), store.getSettings()]);
+    const [list, settings] = await Promise.all([store.listVideos(), store.getSettings()]);
+    videos = list;
     await i18n.load(settings.language);
     document.documentElement.lang = settings.language;
     i18n.apply(document);
     $('videos').replaceChildren(...videos.map(item));
     $('empty').hidden = videos.length > 0;
     $('total').textContent = videos.length ? t('optVideosCount', [String(videos.length)]) : '';
+    $('search').hidden = videos.length === 0;
     showSettings(settings);
+    showSearch();
   }
 
   $('power').addEventListener('click', async () => {
@@ -91,7 +144,17 @@
     render();
   });
   $('show-layer').addEventListener('change', (e) => store.saveSettings({ showLayer: e.target.checked }));
+  $('search').addEventListener('input', showSearch);
+  $('search').addEventListener('keydown', (e) => {
+    // Enter opens the first hit.
+    const first = $('results').querySelector('a');
+    if (e.key === 'Enter' && first && !$('results').hidden) openUrl(first.href);
+  });
   $('tutorial').addEventListener('click', () => openPage(''));
+  $('library').addEventListener('click', () => {
+    chrome.tabs.create({ url: chrome.runtime.getURL('src/library/library.html') });
+    window.close();
+  });
   $('more').addEventListener('click', () => openPage('#settings'));
   render();
 })();

@@ -217,7 +217,7 @@
     "message": "Seçtiğiniz kısmın başı ya da sonu biraz mı kaydı? Kısmın kenarını farenizin orta tuşuyla ya da Alt + sol tıkla tutup sağa sola çekerek düzeltin. Çekerken üstte çıkan balonda kenarın videonun kaçıncı saniyesine denk geldiğini görürsünüz. Kenarı yandaki bir kısmın kenarına yaklaştırırsanız ikisi tam olarak birleşir. Kısmı silmek isterseniz bir kenarını diğer kenarın üstüne getirip bırakmanız yeterli."
   },
   "optStep4": {
-    "message": "Kısmı tekrar tekrar dinlemek için J tuşuna basın. Her tekrardan sonra video kısa bir süre bekler, siz de duyduğunuzu sesli olarak tekrar edersiniz. Bu bekleme süresini ayarlardan istediğiniz gibi değiştirebilirsiniz."
+    "message": "Kısmı tekrar tekrar dinlemek için J tuşuna basın. Her tekrardan sonra video kısa bir süre bekler, siz de duyduğunuzu sesli olarak tekrar edersiniz. Bu bekleme süresini ayarlardan istediğiniz gibi değiştirebilirsiniz. Kısımları birbirine eklemek için Shift + J'ye basın: önce 1. kısım, sonra 1+2, sonra 1+2+3 çalar, böylece hepsini art arda söylemeyi öğrenirsiniz."
   },
   "optStep5": {
     "message": "Öğrendikçe kısmın rengini \" tuşuyla değiştirebilirsiniz: kırmızı henüz ezberlenmedi, turuncu karıştırıyorum, yeşil ezberlendi demektir."
@@ -360,5 +360,75 @@
   },
   "toastFlagRemoved": {
     "message": "Bayrak kaldırıldı."
+  },
+  "searchPlaceholder": {
+    "message": "Bayrak, etiket ya da başlık ara…"
+  },
+  "searchNone": {
+    "message": "Sonuç yok."
+  },
+  "searchVideo": {
+    "message": "Video başlığı"
+  },
+  "chainStart": {
+    "message": "Zincir"
+  },
+  "chainTitle": {
+    "message": "Kısımları sırayla birbirine ekleyerek tekrar et: 1, 1+2, 1+2+3… (Shift + J)"
+  },
+  "chainState": {
+    "message": "Zincir: $P1$/$P2$ kısım · tekrar $P3$/$P4$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      },
+      "p4": {
+        "content": "$4"
+      }
+    }
+  },
+  "toastChainDone": {
+    "message": "Zincir tamamlandı: bütün kısımları art arda dinlediniz."
+  },
+  "shortcutChain": {
+    "message": "zincirleme tekrar: önce bu kısım, sonra bir sonrakiyle birlikte, sonra üçü birden… Her adım ayarlardaki sayı kadar tekrarlanır"
+  },
+  "optChainRepeats": {
+    "message": "Zincirde her adım kaç kez tekrarlansın"
+  },
+  "libTitle": {
+    "message": "Kütüphanem"
+  },
+  "libOpen": {
+    "message": "Kütüphane"
+  },
+  "libFilter": {
+    "message": "Başlık veya etiket ara…"
+  },
+  "libSortRecent": {
+    "message": "En son çalışılan"
+  },
+  "libSortLearned": {
+    "message": "En çok ezberlenen"
+  },
+  "libSortLeast": {
+    "message": "En az ezberlenen"
+  },
+  "libSortTitle": {
+    "message": "Ada göre"
+  },
+  "libFlagsCount": {
+    "message": "$P1$ bayrak",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

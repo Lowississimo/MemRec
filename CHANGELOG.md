@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Library page (popup → Library): every studied video as a grid of thumbnails with its memorization map, share learned and clickable flag/label tags; filter and sort.
 - R marks the start of a part; the next R marks its end (replaces the [ and ] keys).
 - Middle button + drag on the progress bar moves the edge of a part. Dropping one edge onto the other deletes the part (with undo).
 - Magnetic edges: dragged edges, R presses and the playhead when seeking snap to nearby part edges and the start of the video. Hold Shift to turn the magnet off.

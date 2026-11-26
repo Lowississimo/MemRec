@@ -25,19 +25,24 @@
       <span data-i18n="optLibrary"></span>
       <span class="muted" id="total"></span>
     </div>
+    <input id="search" class="search" type="search" autocomplete="off" spellcheck="false" data-i18n-placeholder="searchPlaceholder" />
     <p class="muted empty" id="empty" data-i18n="optEmpty" hidden></p>
     <ul id="videos"></ul>
+    <ul id="results" class="results" hidden></ul>
+    <p class="muted empty" id="no-results" data-i18n="searchNone" hidden></p>
 
     <label class="toggle"><input id="show-layer" type="checkbox" /> <span data-i18n="showOnBar"></span></label>
 
     <footer>
       <button id="tutorial" type="button" data-i18n="popTutorial"></button>
+      <button id="library" type="button" data-i18n="libOpen"></button>
       <button id="more" type="button" data-i18n="popMore"></button>
     </footer>
 
     <script src="../core/segments.js"></script>
     <script src="../core/schema.js"></script>
     <script src="../core/storage.js"></script>
+    <script src="../core/search.js"></script>
     <script src="../core/i18n.js"></script>
     <script src="popup.js"></script>
   </body>

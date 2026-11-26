@@ -155,6 +155,7 @@
     // ----- loop + pause settings
     const loopState = h('span', { class: 'loop-state' });
     const stopBtn = h('button', { text: t('stopLoop'), onclick: () => actions.stopLoop() });
+    const chainBtn = h('button', { text: t('chainStart'), title: t('chainTitle'), onclick: () => actions.toggleChain() });
     const pauseMode = h(
       'select',
       { onchange: (e) => actions.saveSettings({ pauseMode: e.target.value }) },
@@ -184,6 +185,7 @@
       { class: 'row' },
       loopState,
       stopBtn,
+      chainBtn,
       h('span', { class: 'hint', text: '· ' + t('pauseLabel') }),
       pauseMode,
       pauseMult,
@@ -384,7 +386,13 @@
     /** Cheap update for the loop line, called on every loop state change. */
     function updateLoop(snap) {
       stopBtn.hidden = snap.state === 'idle';
-      if (snap.state === 'idle') loopState.textContent = t('loopOff');
+      chainBtn.hidden = snap.state !== 'idle';
+      const c = snap.chain;
+      if (c && snap.state !== 'idle') {
+        loopState.textContent =
+          t('chainState', [String(c.step), String(c.total), String(c.pass), String(c.repeats)]) +
+          (snap.state === 'waiting' ? ' · ' + t('loopWaiting', [String(Math.max(1, Math.ceil(snap.remainingMs / 1000)))]) : '');
+      } else if (snap.state === 'idle') loopState.textContent = t('loopOff');
       else if (snap.state === 'waiting')
         loopState.textContent = t('loopWaiting', [String(Math.max(1, Math.ceil(snap.remainingMs / 1000)))]);
       else loopState.textContent = t('loopPlaying', [String(snap.passes)]);

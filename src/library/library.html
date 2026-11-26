@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MEMREC</title>
+    <link rel="icon" href="../../icons/icon-32.png" />
+    <link rel="stylesheet" href="../fonts/fonts.css" />
+    <link rel="stylesheet" href="library.css" />
+  </head>
+  <body>
+    <header class="top">
+      <img src="../../icons/icon-48.png" alt="" width="36" height="36" />
+      <div>
+        <h1><span class="mem">MEM</span><span class="rec">REC</span> <span data-i18n="libTitle"></span></h1>
+        <p class="muted" id="total"></p>
+      </div>
+      <div class="tools">
+        <input id="filter" type="search" autocomplete="off" spellcheck="false" data-i18n-placeholder="libFilter" />
+        <select id="sort" aria-label="Sort">
+          <option value="recent" data-i18n="libSortRecent"></option>
+          <option value="learned" data-i18n="libSortLearned"></option>
+          <option value="least" data-i18n="libSortLeast"></option>
+          <option value="title" data-i18n="libSortTitle"></option>
+        </select>
+      </div>
+    </header>
+
+    <main>
+      <p class="muted empty" id="empty" data-i18n="optEmpty" hidden></p>
+      <p class="muted empty" id="none" data-i18n="searchNone" hidden></p>
+      <ul id="grid" class="grid"></ul>
+    </main>
+
+    <script src="../core/segments.js"></script>
+    <script src="../core/schema.js"></script>
+    <script src="../core/storage.js"></script>
+    <script src="../core/search.js"></script>
+    <script src="../core/i18n.js"></script>
+    <script src="library.js"></script>
+  </body>
+</html>

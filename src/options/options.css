@@ -296,6 +296,9 @@ input[type='number'] {
   width: 200px;
   padding-right: 16px;
 }
+kbd + kbd {
+  margin-left: 4px;
+}
 kbd {
   display: inline-block;
   font: 600 13px/1 'Bricolage Grotesque', system-ui, sans-serif;

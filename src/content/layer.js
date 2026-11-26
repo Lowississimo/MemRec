@@ -56,14 +56,15 @@
      */
     function render(segments, duration, activeId, drag) {
       const dragKey = drag ? drag.id + (drag.deleting ? '!' : '') : '';
+      const active = new Set([].concat(activeId || [])); // one id, or several while a chain plays
       const key =
-        duration + '|' + activeId + '|' + dragKey + '|' + segments.map((s) => s.id + s.start + s.end + s.status).join(',');
+        duration + '|' + [...active].join('+') + '|' + dragKey + '|' + segments.map((s) => s.id + s.start + s.end + s.status).join(',');
       if (key === lastKey) return;
       lastKey = key;
       segmentsBox.replaceChildren(
         ...S.toPercent(segments, duration).map((p) => {
           let cls = 'memrec-seg memrec-' + p.status;
-          if (p.id === activeId) cls += ' memrec-active';
+          if (active.has(p.id)) cls += ' memrec-active';
           if (drag && p.id === drag.id) cls += drag.deleting ? ' memrec-deleting' : ' memrec-dragging';
           const d = el('div', cls);
           d.style.left = p.left + '%';

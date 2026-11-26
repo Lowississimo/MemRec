@@ -30,6 +30,7 @@
     brush: 'new', // status used when a segment is saved with the keyboard
     showLayer: true,
     panelCollapsed: false,
+    chainRepeats: 3, // chain loop: passes of each step (1, 1+2, 1+2+3 …)
     enabled: true, // master on/off switch in the popup
     language: 'en', // one of LANGUAGES; English unless the user picks another
   });
@@ -66,6 +67,7 @@
       showLayer: typeof s.showLayer === 'boolean' ? s.showLayer : DEFAULT_SETTINGS.showLayer,
       panelCollapsed:
         typeof s.panelCollapsed === 'boolean' ? s.panelCollapsed : DEFAULT_SETTINGS.panelCollapsed,
+      chainRepeats: Math.round(clampNumber(s.chainRepeats, 1, 20, DEFAULT_SETTINGS.chainRepeats)),
       enabled: typeof s.enabled === 'boolean' ? s.enabled : DEFAULT_SETTINGS.enabled,
       language: LANGUAGES.includes(s.language) ? s.language : DEFAULT_SETTINGS.language,
     };

@@ -132,6 +132,17 @@ test('updateSegment changes the bounds of the active loop', () => {
   assert.equal(looper.snapshot().segmentId, 's1');
 });
 
+test('onPass may stop the loop; the video then stays where it is', () => {
+  const video = fakeVideo();
+  let looper;
+  looper = createLooper({ video, onPass: () => looper.stop() });
+  looper.start({ id: 'a', start: 10, end: 20 }, 1000, 0);
+  video.currentTime = 20;
+  assert.equal(looper.tick(1000), null);
+  assert.equal(looper.state, 'idle');
+  assert.equal(video.currentTime, 20);
+});
+
 test('stop returns to idle and tick does nothing', () => {
   const { video, looper } = setup();
   looper.stop();

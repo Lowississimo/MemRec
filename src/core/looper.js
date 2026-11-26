@@ -155,6 +155,7 @@
         if (now >= guardUntil && (t >= effectiveEnd() - END_EPSILON || video.ended)) {
           passes += 1;
           onPass(seg.id);
+          if (state === 'idle') return null; // onPass ended the loop (a finished chain)
           if (waitMs > 0) {
             video.pause();
             state = 'waiting';

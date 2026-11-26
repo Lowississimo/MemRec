@@ -217,7 +217,7 @@
     "message": "Did the start or end of your part come out a little off? Hold its edge with the middle mouse button, or with Alt + left click, and pull it left or right. While you pull, a balloon above shows exactly which second of the video the edge is on. Bring an edge close to a neighbouring part and the two join up exactly. To delete a part, simply drop one of its edges onto the other."
   },
   "optStep4": {
-    "message": "Press J to hear the part again and again. After every pass the video waits for a moment so you can repeat what you heard out loud. You can change how long it waits in the settings."
+    "message": "Press J to hear the part again and again. After every pass the video waits for a moment so you can repeat what you heard out loud. You can change how long it waits in the settings. To join parts together, press Shift + J: first part 1 plays, then 1+2, then 1+2+3, so you learn to say them all in a row."
   },
   "optStep5": {
     "message": "As you learn it, change the part's colour with the ` key: red means not yet, orange means you're still mixing it up, green means memorized."
@@ -360,5 +360,75 @@
   },
   "toastFlagRemoved": {
     "message": "Flag removed."
+  },
+  "searchPlaceholder": {
+    "message": "Search flags, labels or titles…"
+  },
+  "searchNone": {
+    "message": "Nothing found."
+  },
+  "searchVideo": {
+    "message": "Video title"
+  },
+  "chainStart": {
+    "message": "Chain"
+  },
+  "chainTitle": {
+    "message": "Repeat the parts by adding them one at a time: 1, 1+2, 1+2+3… (Shift + J)"
+  },
+  "chainState": {
+    "message": "Chain: $P1$/$P2$ parts · pass $P3$/$P4$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      },
+      "p4": {
+        "content": "$4"
+      }
+    }
+  },
+  "toastChainDone": {
+    "message": "Chain finished: you have heard every part in a row."
+  },
+  "shortcutChain": {
+    "message": "chain: this part, then it together with the next, then all three… Each step repeats as often as set in the settings"
+  },
+  "optChainRepeats": {
+    "message": "Passes of each chain step"
+  },
+  "libTitle": {
+    "message": "My library"
+  },
+  "libOpen": {
+    "message": "Library"
+  },
+  "libFilter": {
+    "message": "Search titles or tags…"
+  },
+  "libSortRecent": {
+    "message": "Most recent"
+  },
+  "libSortLearned": {
+    "message": "Most memorized"
+  },
+  "libSortLeast": {
+    "message": "Least memorized"
+  },
+  "libSortTitle": {
+    "message": "By name"
+  },
+  "libFlagsCount": {
+    "message": "$P1$ flags",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

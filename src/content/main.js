@@ -48,6 +48,7 @@
     scrubTarget: null,
     eatClicksUntil: 0, // after an edge drag, the trailing mouseup/click must not seek
     off: false, // MEMREC switched off in the popup
+    chain: null, // { ids, step, passes, nextPause } while a chain loop runs
   };
 
   // When the extension is reloaded or updated, this copy of the script keeps
@@ -66,6 +67,7 @@
     cancelMark,
     setBrush: (status) => saveSettings({ brush: status }),
     stopLoop,
+    toggleChain,
     loopSegment: (id) => startLoop(S.find(segments(), id)),
     setStatus: (id, status) => commit(S.setStatus(segments(), id, status)),
     setLabel: (id, label) => {
@@ -149,7 +151,7 @@
       duration: duration(),
       armedA: app.armedA,
       settings: app.settings,
-      loop: looper.snapshot(),
+      loop: { ...looper.snapshot(), chain: chainInfo() },
       notice: notice(),
     };
   }
@@ -167,7 +169,8 @@
   }
 
   function renderLayer() {
-    layer.render(drawnSegments(), duration(), looper.segmentId, app.drag);
+    const active = app.chain ? chainParts().slice(0, app.chain.step).map((s) => s.id) : looper.segmentId;
+    layer.render(drawnSegments(), duration(), active, app.drag);
     layer.setFlags(flags(), duration());
   }
 
@@ -191,9 +194,15 @@
       duration: duration() || app.record.duration,
       updatedAt: Date.now(),
     };
-    const active = looper.segmentId && S.find(list, looper.segmentId);
-    if (looper.segmentId && !active) looper.stop();
-    else if (active) looper.updateSegment(active);
+    if (app.chain) {
+      const chained = chainSegment();
+      if (chained) looper.updateSegment(chained);
+      else looper.stop();
+    } else {
+      const active = looper.segmentId && S.find(list, looper.segmentId);
+      if (looper.segmentId && !active) looper.stop();
+      else if (active) looper.updateSegment(active);
+    }
     render();
     scheduleSave();
   }
@@ -257,7 +266,7 @@
     }
     app.settings = schema.sanitizeSettings({ ...app.settings, ...patch });
     render();
-    const seg = looper.segmentId && S.find(segments(), looper.segmentId);
+    const seg = app.chain ? chainSegment() : looper.segmentId && S.find(segments(), looper.segmentId);
     if (seg) looper.setPause(M.looper.pauseMs(seg, app.settings));
     try {
       app.settings = await store.saveSettings(patch);
@@ -373,7 +382,81 @@
 
   function startLoop(seg) {
     if (!seg || !app.video) return;
+    app.chain = null;
     looper.start(seg, M.looper.pauseMs(seg, app.settings), now());
+  }
+
+  // ---------------------------------------------------------------- chain loop
+  //
+  // Shift + J (or the Chain button): the part under the playhead, then it and
+  // the next one, then three … up to the last part. Each step is repeated
+  // settings.chainRepeats times. The looper only sees one stretched segment.
+
+  const CHAIN_ID = 'memrec-chain';
+
+  function chainParts() {
+    const c = app.chain;
+    return c ? c.ids.map((id) => S.find(segments(), id)).filter(Boolean) : [];
+  }
+
+  /** The stretch played at the current step: first part's start to the step's last part's end. */
+  function chainSegment() {
+    const upto = chainParts().slice(0, app.chain ? app.chain.step : 0);
+    if (upto.length === 0) return null;
+    return { id: CHAIN_ID, start: upto[0].start, end: upto[upto.length - 1].end };
+  }
+
+  function chainInfo() {
+    const c = app.chain;
+    if (!c) return null;
+    const repeats = app.settings.chainRepeats;
+    return { step: Math.min(c.step, c.ids.length), total: c.ids.length, pass: Math.min(c.passes + 1, repeats), repeats };
+  }
+
+  function startChain() {
+    const list = segments();
+    if (list.length === 0 || !app.video || notice()) {
+      panel.toast(t('toastNoSegmentHere'));
+      return;
+    }
+    const here = S.at(list, currentTime());
+    const from = here ? list.indexOf(here) : 0;
+    if (looper.state !== 'idle') looper.stop();
+    app.chain = { ids: list.slice(from).map((s) => s.id), step: 1, passes: 0, nextPause: null };
+    const seg = chainSegment();
+    looper.start(seg, M.looper.pauseMs(seg, app.settings), now());
+  }
+
+  function toggleChain() {
+    if (app.chain) stopLoop();
+    else startChain();
+  }
+
+  /** One pass of the chain is over: count it, grow the chain, or finish. */
+  function chainPass() {
+    const c = app.chain;
+    // Every part heard in this pass counts as played.
+    let list = segments();
+    for (const s of chainParts().slice(0, c.step)) list = S.addPlay(list, s.id);
+    commit(list);
+    if (!app.chain) return; // the parts were deleted meanwhile
+    c.passes += 1;
+    if (c.passes < app.settings.chainRepeats) return;
+    c.passes = 0;
+    if (c.step >= chainParts().length) {
+      app.chain = null;
+      looper.stop();
+      if (app.video) app.video.pause();
+      panel.toast(t('toastChainDone'));
+      render();
+      return;
+    }
+    c.step += 1;
+    const seg = chainSegment();
+    looper.updateSegment(seg);
+    // This pause is still for reciting the stretch just heard; the longer one starts after it.
+    c.nextPause = M.looper.pauseMs(seg, app.settings);
+    render();
   }
 
   function stopLoop() {
@@ -416,6 +499,14 @@
   // ---------------------------------------------------------------- loop callbacks
 
   function onLoopChange(snap) {
+    if (snap.state === 'idle') app.chain = null;
+    if (app.chain && snap.state === 'playing' && app.chain.nextPause != null) {
+      const pause = app.chain.nextPause;
+      app.chain.nextPause = null;
+      looper.setPause(pause); // emits again, with nextPause cleared
+      return;
+    }
+    snap = { ...snap, chain: chainInfo() };
     if (snap.state === 'waiting') countdown.show(snap.remainingMs);
     else countdown.hide();
     const key = snap.state + '|' + snap.segmentId;
@@ -428,7 +519,8 @@
   }
 
   function onPass(id) {
-    commit(S.addPlay(segments(), id));
+    if (id === CHAIN_ID) chainPass();
+    else commit(S.addPlay(segments(), id));
   }
 
   // ---------------------------------------------------------------- page wiring
@@ -563,7 +655,8 @@
         cycleStatus();
         break;
       case KEY_CODES.loop:
-        handled = toggleLoop();
+        if (e.shiftKey) toggleChain();
+        else handled = toggleLoop();
         break;
       case KEY_CODES.flag:
         toggleFlag();
@@ -821,8 +914,12 @@
     const incoming = schema.sanitizeVideo(change.newValue) || schema.emptyVideo(app.videoId);
     if (!app.record || incoming.updatedAt !== app.record.updatedAt) {
       app.record = incoming;
-      const active = looper.segmentId && S.find(incoming.segments, looper.segmentId);
-      if (looper.segmentId && !active) looper.stop();
+      if (app.chain) {
+        if (!chainSegment()) looper.stop();
+      } else {
+        const active = looper.segmentId && S.find(incoming.segments, looper.segmentId);
+        if (looper.segmentId && !active) looper.stop();
+      }
       render();
     }
   }
