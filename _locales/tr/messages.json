@@ -112,6 +112,15 @@
   "labelTitle": {
     "message": "Bu kısma bir etiket yazın (Enter ile kaydedilir)"
   },
+  "flagNameIt": {
+    "message": "Ad ver"
+  },
+  "flagDelete": {
+    "message": "Bayrağı sil"
+  },
+  "flagsList": {
+    "message": "Bayraklar"
+  },
   "summaryEmpty": {
     "message": "Ezberlemek istediğin kısımları işaretle"
   },
@@ -214,7 +223,7 @@
     "message": "Öğrendikçe kısmın rengini \" tuşuyla değiştirebilirsiniz: kırmızı henüz ezberlenmedi, turuncu karıştırıyorum, yeşil ezberlendi demektir."
   },
   "optStep6": {
-    "message": "Videoda önemli bir an mı var? O anda B tuşuna basın, ilerleme çubuğunda küçük bir bayrak belirir. Bayrağı kaldırmak için aynı yerde tekrar B'ye basın."
+    "message": "Videoda önemli bir an mı var? O anda B tuşuna basın, ilerleme çubuğunda küçük bir bayrak belirir. Paneldeki bayrak listesinden ona \"Örnek 1\", \"Özet\" gibi bir ad verebilirsiniz; fareyle bayrağın üstüne geldiğinizde adı görünür. Bayrağı kaldırmak için aynı yerde tekrar B'ye basın."
   },
   "optGifSoon": {
     "message": "Animasyon yakında"

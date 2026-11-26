@@ -78,6 +78,15 @@
       const seg = S.find(segments(), id);
       if (seg && app.video) app.video.currentTime = seg.start;
     },
+    seekTo: (time) => {
+      if (app.video) app.video.currentTime = time;
+    },
+    setFlagLabel: (id, label) => {
+      const flag = flags().find((f) => f.id === id);
+      const clean = schema.sanitizeLabel(label);
+      if (flag && (flag.label || '') !== clean) commitFlags(flags().map((f) => (f.id === id ? { ...f, label: clean } : f)));
+    },
+    removeFlag,
     setBound,
     saveSettings,
     toggleCollapsed: () => saveSettings({ panelCollapsed: !app.settings.panelCollapsed }),
@@ -136,6 +145,7 @@
   function panelState() {
     return {
       segments: segments(),
+      flags: flags(),
       duration: duration(),
       armedA: app.armedA,
       settings: app.settings,
@@ -315,15 +325,22 @@
     const time = currentTime();
     const near = Math.max(Math.min(pxToSec(GRAB_PX), FLAG_NEAR_MAX), 0.15);
     const hit = flags().find((f) => Math.abs(f.time - time) <= near);
-    if (!hit) {
-      commitFlags([...flags(), { id: S.makeId(), time }]);
-      panel.toast(t('toastFlagAdded'));
+    if (hit) {
+      removeFlag(hit.id);
       return;
     }
-    commitFlags(flags().filter((f) => f.id !== hit.id));
+    const id = S.makeId();
+    commitFlags([...flags(), { id, time, label: '' }]);
+    panel.toast(t('toastFlagAdded'), { label: t('flagNameIt'), run: () => panel.focusLabel(id) });
+  }
+
+  function removeFlag(id) {
+    const flag = flags().find((f) => f.id === id);
+    if (!flag) return;
+    commitFlags(flags().filter((f) => f.id !== id));
     panel.toast(t('toastFlagRemoved'), {
       label: t('undo'),
-      run: () => commitFlags([...flags(), hit]),
+      run: () => commitFlags([...flags(), flag]),
     });
   }
 
@@ -426,6 +443,7 @@
     app.scrubbing = false;
     layer.setPreview(null);
     layer.setSnap(null);
+    layer.setHoverTip(null);
     const token = ++app.loadToken;
     if (!id) {
       layer.detach();
@@ -622,7 +640,32 @@
   }
 
   /** Start dragging an edge; `buttons` is the mouse button holding it (4 middle, 1 left). */
+  /** Hovering the bar: a flag shows its name (or time), a labelled part its label. */
+  function updateHoverTip(e) {
+    const bar = layer.attachedTo;
+    if (!bar || !barEditable()) {
+      layer.setHoverTip(null);
+      return;
+    }
+    const rect = bar.getBoundingClientRect();
+    const time = timeAt(e, rect);
+    const near = pxToSec(GRAB_PX, rect);
+    let best = null;
+    for (const f of flags()) {
+      const dist = Math.abs(f.time - time);
+      if (dist <= near && (!best || dist < best.dist)) best = { flag: f, dist };
+    }
+    if (best) {
+      layer.setHoverTip(best.flag.time, duration(), best.flag.label || S.formatTime(best.flag.time), true);
+      return;
+    }
+    const seg = S.at(segments(), time);
+    if (seg && seg.label) layer.setHoverTip(time, duration(), seg.label, false);
+    else layer.setHoverTip(null);
+  }
+
   function dragStart(grab, buttons) {
+    layer.setHoverTip(null);
     const seg = S.find(segments(), grab.id);
     app.drag = { ...grab, time: seg[grab.which], deleting: false, buttons };
     layer.setPreview(null);
@@ -718,11 +761,15 @@
 
     const bar = layer.attachedTo;
     if (!bar || !bar.contains(e.target)) {
-      if (bar && e.type === 'pointermove') bar.classList.remove('memrec-edge-hover');
+      if (bar && e.type === 'pointermove') {
+        bar.classList.remove('memrec-edge-hover');
+        layer.setHoverTip(null);
+      }
       return;
     }
     if (e.type === 'pointermove') {
       updateEdgeHover(e);
+      updateHoverTip(e);
       return;
     }
     if (e.altKey) {
@@ -750,6 +797,7 @@
     }
     if (e.type === 'pointerdown' && e.button === 0) {
       app.scrubbing = true;
+      layer.setHoverTip(null);
       scrubMove(e);
     }
   }

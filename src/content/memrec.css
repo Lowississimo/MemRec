@@ -122,6 +122,29 @@
   border: 5px solid transparent;
   border-top-color: rgba(15, 15, 15, 0.92);
 }
+/* Hover balloon: under the bar, because YouTube's own preview sits above it. */
+.memrec-tip-below {
+  bottom: auto;
+  top: calc(100% + 10px);
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 1;
+}
+.memrec-tip-below::after {
+  top: auto;
+  bottom: 100%;
+  border-top-color: transparent;
+  border-bottom-color: rgba(15, 15, 15, 0.92);
+}
+.memrec-tip-flag::before {
+  content: '';
+  display: inline-block;
+  margin-right: 6px;
+  border-style: solid;
+  border-width: 4px 0 4px 7px;
+  border-color: transparent transparent transparent #60a5fa;
+}
 .memrec-preview[hidden],
 .memrec-playhead[hidden],
 .memrec-tip[hidden],

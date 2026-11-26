@@ -4,7 +4,7 @@
  * Storage layout (chrome.storage.local):
  *   "settings"        -> Settings
  *   "video:<videoId>" -> VideoRecord { id, title, duration, segments, flags, updatedAt }
- *   flags are bookmarks on important moments: [{ id, time }]
+ *   flags are bookmarks on important moments: [{ id, time, label }]
  *
  * Everything read from storage or from an imported file goes through the
  * sanitize* functions, so a broken or hand-edited file cannot crash the UI.
@@ -120,7 +120,7 @@
     if (!Array.isArray(list)) return [];
     const valid = list
       .filter((f) => f && typeof f === 'object')
-      .map((f) => ({ id: f.id, time: Number(f.time) }))
+      .map((f) => ({ id: f.id, time: Number(f.time), label: sanitizeLabel(f.label) }))
       .filter((f) => typeof f.id === 'string' && f.id.length > 0 && f.id.length <= 64)
       .filter((f) => Number.isFinite(f.time) && f.time >= 0)
       .sort((a, b) => a.time - b.time);

@@ -51,8 +51,11 @@
     .loop-state { font-weight: 500; }
     select, input[type=number] { background: var(--btn); border: 1px solid var(--line); border-radius: 8px; padding: 3px 6px; }
     input[type=number] { width: 64px; }
-    ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 118px; overflow: auto;
-      overscroll-behavior: contain; scrollbar-width: thin; } /* three parts, then it scrolls */
+    ol, ul.flag-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 118px; overflow: auto;
+      overscroll-behavior: contain; scrollbar-width: thin; } /* three rows, then it scrolls */
+    ul.flag-list[hidden] { display: none; }
+    .flag-icon { flex: none; width: 0; height: 0; margin: 0 2px 0 3px; border-style: solid; border-width: 5px 0 5px 9px;
+      border-color: transparent transparent transparent #60a5fa; }
     li { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 8px; border: 1px solid transparent; }
     li.active { border-color: var(--accent); }
     li .time { border: 0; background: none; padding: 2px 4px; font-variant-numeric: tabular-nums; }
@@ -189,6 +192,7 @@
     );
 
     // ----- list
+    const flagList = h('ul', { class: 'flag-list', 'aria-label': t('flagsList') });
     const list = h('ol', { 'aria-label': t('segmentsList') });
     const empty = h('p', { class: 'empty', text: t('emptyList') });
 
@@ -205,7 +209,7 @@
     const meterValue = h('span', { class: 'meter-value' });
     const meterRow = h('div', { class: 'meter-row', title: t('meterTitle') }, h('span', { text: '0' }), meter, h('span', { text: '100' }), meterValue);
 
-    const body = h('div', { class: 'body' }, notice, markRow, brushRow, loopRow, list, empty, toast);
+    const body = h('div', { class: 'body' }, notice, markRow, brushRow, loopRow, flagList, list, empty, toast);
     const panel = h('div', { class: 'panel' }, header, meterRow, body);
     shadow.append(panel);
 
@@ -213,8 +217,8 @@
     panel.addEventListener('keydown', (e) => e.stopPropagation());
 
 
-    /** The part's label: plain text you can click into and type. Saved on Enter or when you click away. */
-    function label(seg) {
+    /** A label you can click into and type. Saved on Enter or when you click away; Esc undoes. */
+    function labelInput(id, value, save) {
       const input = h('input', {
         class: 'label',
         type: 'text',
@@ -223,19 +227,51 @@
         placeholder: t('labelPlaceholder'),
         title: t('labelTitle'),
         'aria-label': t('labelTitle'),
-        'data-id': seg.id,
+        'data-id': id,
       });
-      input.value = seg.label || '';
-      const save = () => actions.setLabel(seg.id, input.value);
-      input.addEventListener('change', save);
+      input.value = value || '';
+      input.addEventListener('change', () => save(input.value));
       input.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') input.blur(); // fires change
         else if (e.key === 'Escape') {
-          input.value = seg.label || '';
+          input.value = value || '';
           input.blur();
         }
       });
       return input;
+    }
+
+    function flagRow(flag) {
+      return h(
+        'li',
+        { 'data-id': flag.id },
+        h('span', { class: 'flag-icon', 'aria-hidden': 'true' }),
+        h('button', {
+          class: 'time',
+          title: t('rowSeek'),
+          text: S.formatTime(flag.time),
+          onclick: () => actions.seekTo(flag.time),
+        }),
+        labelInput(flag.id, flag.label, (v) => actions.setFlagLabel(flag.id, v)),
+        h('button', {
+          class: 'icon',
+          title: t('flagDelete'),
+          'aria-label': t('flagDelete'),
+          text: '✕',
+          onclick: () => actions.removeFlag(flag.id),
+        })
+      );
+    }
+
+    /** Open the panel if needed and put the cursor in the label of `id` (a part or a flag). */
+    function focusLabel(id) {
+      if (state && state.settings.panelCollapsed) actions.toggleCollapsed();
+      setTimeout(() => {
+        const input = shadow.querySelector('.label[data-id="' + id + '"]');
+        if (!input) return;
+        input.scrollIntoView({ block: 'nearest' });
+        input.focus();
+      }, 60);
     }
 
     function row(seg, activeId) {
@@ -268,7 +304,7 @@
           title: t('rowPlays', [String(seg.plays || 0)]),
           text: (seg.end - seg.start).toFixed(1) + ' ' + t('seconds') + ' · ×' + (seg.plays || 0),
         }),
-        label(seg),
+        labelInput(seg.id, seg.label, (v) => actions.setLabel(seg.id, v)),
         h('button', { class: 'icon', title: t('rowSetStart'), text: '⇤', onclick: () => actions.setBound(seg.id, 'start') }),
         h('button', { class: 'icon', title: t('rowSetEnd'), text: '⇥', onclick: () => actions.setBound(seg.id, 'end') }),
         ...statusButtons,
@@ -320,10 +356,14 @@
       // throw the text or the cursor away.
       const typing = shadow.activeElement && shadow.activeElement.classList.contains('label') ? shadow.activeElement : null;
       const scroll = list.scrollTop;
+      const flagScroll = flagList.scrollTop;
       list.replaceChildren(...next.segments.map((seg) => row(seg, activeId)));
+      flagList.replaceChildren(...(next.flags || []).map(flagRow));
+      flagList.hidden = !(next.flags && next.flags.length);
       list.scrollTop = scroll;
+      flagList.scrollTop = flagScroll;
       if (typing) {
-        const again = list.querySelector('.label[data-id="' + typing.dataset.id + '"]');
+        const again = shadow.querySelector('.label[data-id="' + typing.dataset.id + '"]');
         if (again) {
           again.value = typing.value;
           again.focus();
@@ -401,6 +441,7 @@
       updateLoop,
       updateMark,
       toast: showToast,
+      focusLabel,
       get mounted() {
         return host.isConnected;
       },

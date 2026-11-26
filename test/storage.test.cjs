@@ -51,7 +51,7 @@ test('a video with only flags is kept, and flags are cleaned', async () => {
   const area = memoryArea();
   const store = createStore(area);
   await store.saveVideo({ id: ID, title: 'T', duration: 200, updatedAt: 7, segments: [], flags: [{ id: 'f', time: 12 }] });
-  assert.deepEqual((await store.getVideo(ID)).flags, [{ id: 'f', time: 12 }]);
+  assert.deepEqual((await store.getVideo(ID)).flags, [{ id: 'f', time: 12, label: '' }]);
   const clean = schema.sanitizeFlags([
     { id: 'b', time: 30 },
     { id: 'a', time: 10 },

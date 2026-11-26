@@ -112,6 +112,15 @@
   "labelTitle": {
     "message": "Write a label for this part (Enter saves it)"
   },
+  "flagNameIt": {
+    "message": "Name it"
+  },
+  "flagDelete": {
+    "message": "Delete flag"
+  },
+  "flagsList": {
+    "message": "Flags"
+  },
   "summaryEmpty": {
     "message": "Mark the parts you want to memorize"
   },
@@ -214,7 +223,7 @@
     "message": "As you learn it, change the part's colour with the ` key: red means not yet, orange means you're still mixing it up, green means memorized."
   },
   "optStep6": {
-    "message": "Is there an important moment in the video? Press B right there and a small flag appears on the progress bar. Press B at the same spot again to take the flag away."
+    "message": "Is there an important moment in the video? Press B right there and a small flag appears on the progress bar. In the panel's list of flags you can give it a name such as \"Example 1\" or \"Summary\"; hover over the flag to see its name. Press B at the same spot again to take the flag away."
   },
   "optGifSoon": {
     "message": "Animation coming soon"

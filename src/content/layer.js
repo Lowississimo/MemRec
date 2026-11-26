@@ -25,11 +25,13 @@
     const snapLine = el('div', 'memrec-snap');
     const flagsBox = el('div', 'memrec-flags');
     const tip = el('div', 'memrec-tip');
+    const hoverTip = el('div', 'memrec-tip memrec-tip-below');
     preview.hidden = true;
     playhead.hidden = true;
     snapLine.hidden = true;
     tip.hidden = true;
-    layer.append(segmentsBox, flagsBox, preview, playhead, snapLine, tip);
+    hoverTip.hidden = true;
+    layer.append(segmentsBox, flagsBox, preview, playhead, snapLine, tip, hoverTip);
 
     let host = null;
     let lastKey = '';
@@ -131,6 +133,18 @@
       tip.style.left = Math.min(100, Math.max(0, (time / duration) * 100)) + '%';
     }
 
+    /** The balloon under the bar while hovering a flag or a labelled part; null hides it. */
+    function setHoverTip(time, duration, text, isFlag) {
+      if (time == null || !(duration > 0) || !text) {
+        hoverTip.hidden = true;
+        return;
+      }
+      hoverTip.hidden = false;
+      hoverTip.classList.toggle('memrec-tip-flag', !!isFlag);
+      hoverTip.textContent = text;
+      hoverTip.style.left = Math.min(100, Math.max(0, (time / duration) * 100)) + '%';
+    }
+
     function setVisible(visible) {
       layer.classList.toggle('memrec-hidden', !visible);
     }
@@ -144,6 +158,7 @@
       setSnap,
       setFlags,
       setTip,
+      setHoverTip,
       setVisible,
       get attachedTo() {
         return host && layer.isConnected ? host : null;
