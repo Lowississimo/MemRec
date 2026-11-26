@@ -2,15 +2,16 @@
 
 **A memorization map for YouTube videos.** Mark the parts of a video you are learning by heart — lyrics, recitations, lecture passages — as **memorized**, **mixing up** or **not yet**, see them in colour on the video's progress bar, and loop any part with a pause after each pass so you can repeat it out loud.
 
-![MEMREC panel and coloured progress bar](docs/screenshot-panel.png)
-
 ## Features
 
 - **Colour-coded progress bar** — green = memorized, orange = mixing up, red = not yet. While MEMREC is on, YouTube's red "played" bar turns white, so red always means *not memorized*.
 - **Loop with a pause to recite** — after each pass the video stops and counts down: as long as the part itself (× a multiplier), a fixed time, or no pause. Press play or click the countdown to skip it.
 - **Painting, not stacking** — marking a range over existing parts trims or splits them, so every moment of a video has exactly one status.
 - **Saved per video**, restored when you come back, including YouTube's in-page navigation.
-- **Library page** with every marked video and its memorization map, settings, and backup download / restore.
+- **Flags and labels** — press B to put a flag on an important moment, and give any part a short label in the panel.
+- **Progress meter** — how much of the whole video is memorized, on a red → yellow → green scale.
+- **Popup** under the toolbar icon with your videos, an on/off switch and the language menu.
+- **Tutorial and settings page** with every marked video, settings, and backup download / restore.
 - **Keyboard first**, with shortcuts bound to key *positions* so they work on any layout.
 - **Private** — nothing leaves your browser. See [PRIVACY.md](PRIVACY.md).
 - English and Turkish.
@@ -35,13 +36,11 @@ Works in Chrome, Edge, Brave and other Chromium browsers (version 116+).
 | `Esc` | `Esc` | Cancel marking / stop the loop |
 | `Alt` + click on the bar | | Loop the part you clicked |
 | Middle button (or `Alt` + left button) + drag on an edge | | Move the edge of a part; drop it onto the other edge to delete the part |
-| `Shift` (while dragging or seeking) | | Turn the magnet off |
+| `Shift` (while dragging or seeking) | | Keep the edge exactly where you let go |
 
-Edges are magnetic: dragged edges, R presses and the playhead when you seek snap onto nearby part edges, so parts meet without gaps.
+Dragged edges, R presses and the playhead when you seek settle onto nearby part edges and flags, so parts meet without gaps. While you drag an edge, a balloon shows its time.
 
-The panel shows the actual keys of your keyboard layout. New parts are saved with the colour selected under **Save new parts as**. Each row in the list can be looped, recoloured, trimmed to the current time (⇤ ⇥) or deleted (with undo).
-
-![Countdown between passes](docs/screenshot-countdown.png)
+The tutorial page shows the actual keys of your keyboard layout. New parts are saved with the colour selected under **Save new parts as**. Each row in the list can be labelled, looped, recoloured, trimmed to the current time (⇤ ⇥) or deleted (with undo).
 
 ## How it works
 
@@ -83,17 +82,9 @@ CI runs the tests and builds the store package on every push.
 
 After changing code, click the reload icon on the MEMREC card in `chrome://extensions` and refresh the YouTube tab.
 
-## Roadmap
-
-- Forgetting curve: memorized parts fade to orange when they haven't been reviewed for a while (spaced repetition).
-- Split a video into parts automatically from its captions.
-- Speak a part and check it against the captions.
-
 ## Türkçe
 
 MEMREC, YouTube videolarında ezberlediğin kısımları **yeşil** (ezberlendi), **turuncu** (karıştırıyorum) ve **kırmızı** (ezberlenmedi) olarak işaretlemeni, bunları videonun ilerleme çubuğunda görmeni ve bir kısmı her tekrardan sonra bekleyen bir döngüyle çalışmanı sağlar. Kurulum için yukarıdaki *Install* adımlarını izle. Verilerin sadece tarayıcında saklanır.
-
-![Library page](docs/screenshot-library.png)
 
 ## License
 
