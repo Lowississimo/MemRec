@@ -6,7 +6,7 @@
 
   const M = globalThis.MemRec;
   const S = M.segments;
-  const { t, apply } = M.i18n;
+  const { t, tn, apply } = M.i18n;
   const store = M.storage.createStore(chrome.storage.local);
 
   const $ = (id) => document.getElementById(id);
@@ -56,7 +56,7 @@
     const meta = document.createElement('div');
     meta.className = 'meta';
     meta.textContent = [
-      t('optSegmentsCount', [String(st.count)]),
+      tn('optSegmentsCount', st.count),
       t('optLearnedOf', [S.formatTime(st.learned, { tenths: false }), S.formatTime(st.marked, { tenths: false })]),
       formatDate(video.updatedAt),
     ].join(' · ');
@@ -102,7 +102,7 @@
     const videos = await store.listVideos();
     els.library.replaceChildren(...videos.map(videoItem));
     els.empty.hidden = videos.length > 0;
-    els.total.textContent = videos.length ? t('optVideosCount', [String(videos.length)]) : '';
+    els.total.textContent = videos.length ? tn('optVideosCount', videos.length) : '';
   }
 
   function showSettings(settings) {

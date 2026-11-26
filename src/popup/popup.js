@@ -58,7 +58,7 @@
     pct.textContent = t('popLearned', [String(pctValue)]);
     const meta = document.createElement('span');
     meta.className = 'meta';
-    meta.append(pct, ' · ' + t('optSegmentsCount', [String(st.count)]));
+    meta.append(pct, ' · ' + i18n.tn('optSegmentsCount', st.count));
 
     a.append(title, map, meta);
     const li = document.createElement('li');
@@ -129,7 +129,7 @@
     i18n.apply(document);
     $('videos').replaceChildren(...videos.map(item));
     $('empty').hidden = videos.length > 0;
-    $('total').textContent = videos.length ? t('optVideosCount', [String(videos.length)]) : '';
+    $('total').textContent = videos.length ? i18n.tn('optVideosCount', videos.length) : '';
     $('search').hidden = videos.length === 0;
     showSettings(settings);
     showSearch();

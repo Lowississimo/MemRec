@@ -71,15 +71,17 @@
       span.style.width = p.width + '%';
       map.append(span);
     }
-    thumb.append(img, badge, trashButton(video));
+    // A video with only flags is a study / research video: no "0% memorized" on it.
+    thumb.append(img, trashButton(video));
+    if (st.count > 0) thumb.append(badge);
     if (video.duration) thumb.append(el('span', 'duration', S.formatTime(video.duration, { tenths: false })));
     thumb.append(map);
 
     const body = el('div', 'body');
     const title = link('title', url, video.title || video.id);
     title.title = video.title || video.id;
-    const meta = [t('optSegmentsCount', [String(st.count)])];
-    if ((video.flags || []).length) meta.push(t('libFlagsCount', [String(video.flags.length)]));
+    const meta = [i18n.tn('optSegmentsCount', st.count)];
+    if ((video.flags || []).length) meta.push(i18n.tn('libFlagsCount', video.flags.length));
     if (video.updatedAt) meta.push(new Date(video.updatedAt).toLocaleDateString(i18n.language || undefined));
     body.append(title, el('div', 'meta', meta.join(' · ')));
 
@@ -174,7 +176,7 @@
     document.documentElement.lang = settings.language;
     i18n.apply(document);
     document.title = 'MEMREC — ' + t('libTitle');
-    $('total').textContent = videos.length ? t('optVideosCount', [String(videos.length)]) : '';
+    $('total').textContent = videos.length ? i18n.tn('optVideosCount', videos.length) : '';
     $('filter').closest('.tools').hidden = videos.length === 0;
     show();
   }

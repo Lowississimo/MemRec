@@ -453,5 +453,14 @@
   },
   "shortcutUndo": {
     "message": "Undo the last change (Ctrl + Y redoes it)"
+  },
+  "optVideosCountOne": {
+    "message": "1 video"
+  },
+  "optSegmentsCountOne": {
+    "message": "1 part"
+  },
+  "libFlagsCountOne": {
+    "message": "1 flag"
   }
 }

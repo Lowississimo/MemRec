@@ -55,6 +55,21 @@
     }
   }
 
+  /** A count: uses `<key>One` for exactly 1 when that message exists ("1 part" / "2 parts"). */
+  function tn(key, n) {
+    const one = key + 'One';
+    const useOne = n === 1 && ((dict && dict[one]) || safeHas(one));
+    return t(useOne ? one : key, [String(n)]);
+  }
+
+  function safeHas(key) {
+    try {
+      return !!chrome.i18n.getMessage(key);
+    } catch (_) {
+      return false;
+    }
+  }
+
   /** Fill every [data-i18n] / [data-i18n-title] / [data-i18n-placeholder] under root. */
   function apply(rootEl) {
     rootEl.querySelectorAll('[data-i18n]').forEach((el) => {
@@ -70,6 +85,7 @@
 
   (root.MemRec = root.MemRec || {}).i18n = {
     t,
+    tn,
     load,
     apply,
     format,
