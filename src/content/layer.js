@@ -21,9 +21,11 @@
     const segmentsBox = el('div', 'memrec-segments');
     const preview = el('div', 'memrec-preview');
     const playhead = el('div', 'memrec-playhead');
+    const snapLine = el('div', 'memrec-snap');
     preview.hidden = true;
     playhead.hidden = true;
-    layer.append(segmentsBox, preview, playhead);
+    snapLine.hidden = true;
+    layer.append(segmentsBox, preview, playhead, snapLine);
 
     let host = null;
     let lastKey = '';
@@ -40,14 +42,22 @@
       lastKey = '';
     }
 
-    /** Redraw segments. Skips DOM work when nothing changed. */
-    function render(segments, duration, activeId) {
-      const key = duration + '|' + activeId + '|' + segments.map((s) => s.id + s.start + s.end + s.status).join(',');
+    /**
+     * Redraw segments. Skips DOM work when nothing changed.
+     * drag: { id, deleting } while an edge is being dragged, else null.
+     */
+    function render(segments, duration, activeId, drag) {
+      const dragKey = drag ? drag.id + (drag.deleting ? '!' : '') : '';
+      const key =
+        duration + '|' + activeId + '|' + dragKey + '|' + segments.map((s) => s.id + s.start + s.end + s.status).join(',');
       if (key === lastKey) return;
       lastKey = key;
       segmentsBox.replaceChildren(
         ...S.toPercent(segments, duration).map((p) => {
-          const d = el('div', 'memrec-seg memrec-' + p.status + (p.id === activeId ? ' memrec-active' : ''));
+          let cls = 'memrec-seg memrec-' + p.status;
+          if (p.id === activeId) cls += ' memrec-active';
+          if (drag && p.id === drag.id) cls += drag.deleting ? ' memrec-deleting' : ' memrec-dragging';
+          const d = el('div', cls);
           d.style.left = p.left + '%';
           d.style.width = p.width + '%';
           return d;
@@ -76,6 +86,16 @@
       playhead.style.left = Math.min(100, Math.max(0, (time / duration) * 100)) + '%';
     }
 
+    /** The thin line showing where the magnet caught; null hides it. */
+    function setSnap(time, duration) {
+      if (time == null || !(duration > 0)) {
+        snapLine.hidden = true;
+        return;
+      }
+      snapLine.hidden = false;
+      snapLine.style.left = Math.min(100, Math.max(0, (time / duration) * 100)) + '%';
+    }
+
     function setVisible(visible) {
       layer.classList.toggle('memrec-hidden', !visible);
     }
@@ -86,6 +106,7 @@
       render,
       setPreview,
       setPlayhead,
+      setSnap,
       setVisible,
       get attachedTo() {
         return host && layer.isConnected ? host : null;

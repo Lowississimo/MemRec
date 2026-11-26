@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- R marks the start of a part; the next R marks its end (replaces the [ and ] keys).
+- Middle button + drag on the progress bar moves the edge of a part. Dropping one edge onto the other deletes the part (with undo).
+- Magnetic edges: dragged edges, R presses and the playhead when seeking snap to nearby part edges and the start of the video. Hold Shift to turn the magnet off.
+- The toolbar icon opens a small popup with your videos instead of a new tab.
+- The full page is now a step-by-step tutorial with room for an animation per step.
+- New bundled font (Bricolage Grotesque) and warmer colours on the extension pages.
+
 ## 0.1.0 — 2026-11-25
 
 First version.

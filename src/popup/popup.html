@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>MEMREC</title>
+    <link rel="stylesheet" href="../fonts/fonts.css" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <img src="../../icons/icon-32.png" alt="" width="22" height="22" />
+      <strong>MEMREC</strong>
+      <span class="muted" id="total"></span>
+    </header>
+
+    <p class="muted empty" id="empty" data-i18n="optEmpty" hidden></p>
+    <ul id="videos"></ul>
+
+    <label class="toggle"><input id="show-layer" type="checkbox" /> <span data-i18n="showOnBar"></span></label>
+
+    <footer>
+      <button id="tutorial" type="button" data-i18n="popTutorial"></button>
+      <button id="more" type="button" data-i18n="popMore"></button>
+    </footer>
+
+    <script src="../core/segments.js"></script>
+    <script src="../core/schema.js"></script>
+    <script src="../core/storage.js"></script>
+    <script src="../core/i18n.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

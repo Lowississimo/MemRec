@@ -150,8 +150,23 @@
     }
   }
 
+  /** Put each step's GIF in place, or a "coming soon" note while it is missing. */
+  function loadGifs() {
+    for (const fig of document.querySelectorAll('.gif[data-gif]')) {
+      fig.textContent = t('optGifSoon');
+      const img = new Image();
+      img.alt = '';
+      img.addEventListener('load', () => {
+        fig.replaceChildren(img);
+        fig.classList.add('ready');
+      });
+      img.src = 'tutorial/' + fig.dataset.gif + '.gif';
+    }
+  }
+
   async function init() {
     apply(document);
+    loadGifs();
     document.documentElement.lang = chrome.i18n.getUILanguage();
     document.title = t('optTitle');
     showSettings(await store.getSettings());

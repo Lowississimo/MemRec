@@ -28,12 +28,15 @@ Works in Chrome, Edge, Brave and other Chromium browsers (version 116+).
 
 | Key (US layout) | Key (Turkish Q) | Action |
 | --- | --- | --- |
-| `[` | `Ğ` | Mark where a part starts |
-| `]` | `Ü` | Mark where it ends and save it |
+| `R` | `R` | Mark where a part starts; press again where it ends |
 | `` ` `` | `"` | Change the colour of the part being played |
 | `;` | `Ş` | Loop the part being played / stop |
 | `Esc` | `Esc` | Cancel marking / stop the loop |
 | `Alt` + click on the bar | | Loop the part you clicked |
+| Middle button + drag on the bar | | Move the edge of a part; drop it onto the other edge to delete the part |
+| `Shift` (while dragging or seeking) | | Turn the magnet off |
+
+Edges are magnetic: dragged edges, R presses and the playhead when you seek snap onto nearby part edges, so parts meet without gaps.
 
 The panel shows the actual keys of your keyboard layout. New parts are saved with the colour selected under **Save new parts as**. Each row in the list can be looped, recoloured, trimmed to the current time (⇤ ⇥) or deleted (with undo).
 
@@ -48,13 +51,16 @@ src/
     looper.js     loop state machine: playing → waiting (countdown) → playing
     schema.js     storage format, validation, backup files
     storage.js    chrome.storage.local wrapper (injectable for tests)
+    snap.js       magnetic snapping of edges and the playhead
   content/     runs on youtube.com
     youtube.js    every YouTube-specific selector, in one place
     layer.js      coloured layer on the progress bar + countdown
     panel.js      control panel (Shadow DOM, isolated from YouTube's CSS)
     main.js       wiring: navigation, keyboard, saving
-  options/     library and settings page
-  background.js  opens the library from the toolbar icon
+  popup/       small window under the toolbar icon: your videos
+  options/     tutorial, library, settings and backup page
+  fonts/       bundled Bricolage Grotesque (OFL)
+  background.js  opens the tutorial on install and on request
 ```
 
 Design notes:

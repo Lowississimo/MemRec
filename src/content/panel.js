@@ -82,7 +82,7 @@
     const shadow = host.attachShadow({ mode: 'open' });
     shadow.append(h('style', { text: STYLE }));
 
-    let keys = { a: '[', b: ']', cycle: '`', loop: ';' };
+    let keys = { mark: 'R', cycle: '`', loop: ';' };
     let state = null;
     let toastTimer = 0;
 
@@ -189,15 +189,16 @@
 
     function renderHelp() {
       helpList.replaceChildren(
-        h('li', null, kbd(keys.a), ' ' + t('shortcutA')),
-        h('li', null, kbd(keys.b), ' ' + t('shortcutB')),
+        h('li', null, kbd(keys.mark), ' ' + t('shortcutMark')),
         h('li', null, kbd(keys.cycle), ' ' + t('shortcutCycle')),
         h('li', null, kbd(keys.loop), ' ' + t('shortcutLoop')),
         h('li', null, kbd('Esc'), ' ' + t('shortcutEsc')),
-        h('li', { text: t('shortcutAltClick') })
+        h('li', { text: t('shortcutAltClick') }),
+        h('li', { text: t('shortcutMiddleDrag') }),
+        h('li', null, kbd('Shift'), ' ' + t('shortcutShift'))
       );
-      setA.replaceChildren(t('setStart') + ' ', kbd(keys.a));
-      setB.replaceChildren(t('setEnd') + ' ', kbd(keys.b));
+      setA.replaceChildren(t('setStart') + ' ', kbd(keys.mark));
+      setB.replaceChildren(t('setEnd') + ' ', kbd(keys.mark));
     }
 
     function row(seg, activeId) {
@@ -285,8 +286,8 @@
       aVal.textContent = armed ? S.formatTime(armedA) : '—';
       cancel.hidden = !armed;
       markHint.textContent = armed
-        ? t('markHintArmed', [keys.b])
-        : t('markHintIdle', [keys.a, keys.b]);
+        ? t('markHintArmed', [keys.mark])
+        : t('markHintIdle', [keys.mark]);
       setB.disabled = !armed || (state && !!state.notice);
     }
 

@@ -1,13 +1,10 @@
 /*
  * MEMREC — background service worker.
- * Opens the library page from the toolbar icon, on first install, and when
- * the panel on YouTube asks for it.
+ * The toolbar icon opens the popup (manifest action.default_popup). This
+ * opens the tutorial page on first install and when the panel on YouTube
+ * asks for the library.
  */
 'use strict';
-
-chrome.action.onClicked.addListener(() => {
-  chrome.runtime.openOptionsPage();
-});
 
 chrome.runtime.onInstalled.addListener((details) => {
   if (details.reason === 'install') chrome.runtime.openOptionsPage();

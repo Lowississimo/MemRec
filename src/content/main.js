@@ -7,6 +7,7 @@
 
   const M = root.MemRec;
   const S = M.segments;
+  const SN = M.snap;
   const yt = M.youtube;
   const schema = M.schema;
   const { t } = M.i18n;
@@ -17,8 +18,15 @@
   const SAVE_DELAY_MS = 400;
 
   // Physical keys (KeyboardEvent.code), so they sit in the same place on every
-  // layout: on Turkish Q they are Ğ, Ü, ", Ş. None of them is a YouTube shortcut.
-  const KEY_CODES = { a: 'BracketLeft', b: 'BracketRight', cycle: 'Backquote', loop: 'Semicolon' };
+  // layout: on Turkish Q they are R, ", Ş. None of them is a YouTube shortcut.
+  // R marks the start, the next R marks the end.
+  const KEY_CODES = { mark: 'KeyR', cycle: 'Backquote', loop: 'Semicolon' };
+
+  // Magnet, in pixels of the progress bar (same feel on short and long videos).
+  const SNAP_PX = 8; // pull towards an edge from this close
+  const GRAB_PX = 10; // middle-press this close to an edge to grab it
+  const DELETE_PX = 6; // drop an edge this close to the other one to delete the part
+  const MARK_SNAP_MAX = 0.35; // seconds: R presses snap at most this far
 
   const app = {
     videoId: null,
@@ -32,6 +40,9 @@
     saveTimer: 0,
     lastLoopKey: '',
     undo: null,
+    drag: null, // { id, which, time, deleting } while an edge is dragged
+    scrubbing: false, // left button held on YouTube's bar
+    scrubTarget: null,
   };
 
   const layer = M.layer.createLayer();
@@ -94,9 +105,24 @@
     };
   }
 
+  /** Segments as drawn: while an edge is dragged, that edge follows the pointer. */
+  function drawnSegments() {
+    const d = app.drag;
+    if (!d || d.time == null || d.deleting) return segments();
+    return segments().map((s) => {
+      if (s.id !== d.id) return s;
+      const start = d.which === 'start' ? d.time : s.start;
+      const end = d.which === 'end' ? d.time : s.end;
+      return { ...s, start: Math.min(start, end), end: Math.max(start, end) };
+    });
+  }
+
+  function renderLayer() {
+    layer.render(drawnSegments(), duration(), looper.segmentId, app.drag);
+  }
+
   function render() {
-    const activeId = looper.segmentId;
-    layer.render(segments(), duration(), activeId);
+    renderLayer();
     layer.setVisible(app.settings.showLayer && !yt.isAdPlaying(app.player));
     if (app.player) app.player.classList.toggle('memrec-on', app.settings.showLayer && !yt.isAdPlaying(app.player));
     panel.update(panelState());
@@ -147,10 +173,29 @@
 
   // ---------------------------------------------------------------- actions
 
+  /** Seconds covered by `px` pixels of the progress bar, or 0 when it can't be measured. */
+  function pxToSec(px, rect) {
+    const r = rect || (layer.attachedTo && layer.attachedTo.getBoundingClientRect());
+    return r && r.width > 0 ? (px * duration()) / r.width : 0;
+  }
+
+  /** The playhead time, pulled onto a nearby edge so parts meet without gaps. */
+  function markTime() {
+    const time = currentTime();
+    const threshold = Math.min(pxToSec(SNAP_PX), MARK_SNAP_MAX);
+    return SN.snap(time, SN.edgeTargets(segments(), duration()), threshold).time;
+  }
+
   function setA() {
     if (!app.video || notice()) return;
-    app.armedA = currentTime();
+    app.armedA = markTime();
     panel.updateMark(app.armedA);
+  }
+
+  /** R: first press marks the start, the next one the end. */
+  function toggleMark() {
+    if (app.armedA == null) setA();
+    else setB();
   }
 
   function setB() {
@@ -162,7 +207,7 @@
     try {
       const res = S.paint(
         segments(),
-        { start: app.armedA, end: currentTime(), status: app.settings.brush },
+        { start: app.armedA, end: markTime(), status: app.settings.brush },
         { duration: duration() }
       );
       app.armedA = null;
@@ -230,9 +275,12 @@
   }
 
   function setBound(id, which) {
+    setBoundTo(id, which, currentTime());
+  }
+
+  function setBoundTo(id, which, time) {
     const seg = S.find(segments(), id);
     if (!seg) return;
-    const time = currentTime();
     const start = which === 'start' ? time : seg.start;
     const end = which === 'end' ? time : seg.end;
     try {
@@ -269,7 +317,10 @@
     app.videoId = id;
     app.record = null;
     app.armedA = null;
+    app.drag = null;
+    app.scrubbing = false;
     layer.setPreview(null);
+    layer.setSnap(null);
     const token = ++app.loadToken;
     if (!id) {
       layer.detach();
@@ -343,12 +394,17 @@
   function onKeyDown(e) {
     if (!app.videoId || e.ctrlKey || e.metaKey || e.altKey || yt.isTyping(e)) return;
     let handled = true;
+    if (app.drag) {
+      if (e.code === 'Escape') {
+        dragEnd(true);
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      return;
+    }
     switch (e.code) {
-      case KEY_CODES.a:
-        setA();
-        break;
-      case KEY_CODES.b:
-        setB();
+      case KEY_CODES.mark:
+        toggleMark();
         break;
       case KEY_CODES.cycle:
         cycleStatus();
@@ -370,19 +426,179 @@
     }
   }
 
-  /** Alt + click on the progress bar loops the segment under the click. */
-  function onBarPointer(e) {
-    if (!e.altKey || !app.record) return;
-    const bar = layer.attachedTo;
-    if (!bar || !bar.contains(e.target)) return;
+  // ---------------------------------------------------------------- progress bar pointer
+  //
+  //   Alt + click            loop the part under the pointer
+  //   middle button + drag   move the nearest edge of a part (magnetic);
+  //                          dropping it on the other edge deletes the part
+  //   left button (YouTube)  seeking as usual, but the playhead snaps to edges
+  //   Shift                  hold to turn the magnet off
+
+  const POINTER_TYPES = ['pointerdown', 'pointermove', 'pointerup', 'mousedown', 'mouseup', 'click', 'auxclick'];
+
+  function swallow(e) {
     e.preventDefault();
     e.stopImmediatePropagation();
-    if (e.type !== 'pointerdown') return;
-    const rect = bar.getBoundingClientRect();
-    const time = ((e.clientX - rect.left) / rect.width) * duration();
-    const seg = S.at(segments(), time);
+  }
+
+  function barRect() {
+    const bar = layer.attachedTo;
+    return bar ? bar.getBoundingClientRect() : null;
+  }
+
+  function timeAt(e, rect) {
+    if (!rect || !(rect.width > 0)) return 0;
+    const x = Math.min(rect.width, Math.max(0, e.clientX - rect.left));
+    return (x / rect.width) * duration();
+  }
+
+  /** Can parts be edited on the bar right now? */
+  function barEditable() {
+    return !!app.record && !!app.video && app.settings.showLayer && !notice() && duration() > 0;
+  }
+
+  function loopAt(e) {
+    const seg = S.at(segments(), timeAt(e, barRect()));
     if (seg) startLoop(seg);
     else panel.toast(t('toastNoSegmentHere'));
+  }
+
+  function updateEdgeHover(e) {
+    const bar = layer.attachedTo;
+    if (!bar) return;
+    let near = false;
+    if (barEditable()) {
+      const rect = bar.getBoundingClientRect();
+      const time = timeAt(e, rect);
+      const threshold = pxToSec(GRAB_PX, rect);
+      near = segments().some((s) => Math.abs(s.start - time) <= threshold || Math.abs(s.end - time) <= threshold);
+    }
+    bar.classList.toggle('memrec-edge-hover', near);
+  }
+
+  function dragStart(e) {
+    if (!barEditable()) return;
+    const rect = barRect();
+    const grab = SN.grabEdge(segments(), timeAt(e, rect), pxToSec(GRAB_PX, rect));
+    if (!grab) {
+      panel.toast(t('toastNoSegmentHere'));
+      return;
+    }
+    const seg = S.find(segments(), grab.id);
+    app.drag = { ...grab, time: seg[grab.which], deleting: false };
+    layer.setPreview(null);
+    renderLayer();
+  }
+
+  function dragMove(e) {
+    const d = app.drag;
+    const seg = d && S.find(segments(), d.id);
+    if (!seg) {
+      dragEnd(true);
+      return;
+    }
+    const rect = barRect();
+    const raw = timeAt(e, rect);
+    const targets = SN.edgeTargets(segments(), duration(), { excludeId: d.id, extra: [currentTime()] });
+    const res = e.shiftKey ? { time: raw, target: null } : SN.snap(raw, targets, pxToSec(SNAP_PX, rect));
+    const other = d.which === 'start' ? seg.end : seg.start;
+    const gap = Math.max(pxToSec(DELETE_PX, rect), S.MIN_LENGTH);
+    d.time = res.time;
+    // Past or onto the other edge: the part is about to be deleted.
+    d.deleting = d.which === 'start' ? res.time > other - gap : res.time < other + gap;
+    layer.setSnap(d.deleting ? null : res.target, duration());
+    renderLayer();
+  }
+
+  function dragEnd(cancel) {
+    const d = app.drag;
+    app.drag = null;
+    layer.setSnap(null);
+    if (!d) return;
+    if (cancel) render();
+    else if (d.deleting) removeSegment(d.id);
+    else setBoundTo(d.id, d.which, d.time);
+  }
+
+  function scrubMove(e) {
+    if (e.shiftKey || !barEditable()) {
+      app.scrubTarget = null;
+    } else {
+      const rect = barRect();
+      // Not the very end: snapping there would finish the video.
+      const targets = SN.edgeTargets(segments(), 0);
+      app.scrubTarget = SN.snap(timeAt(e, rect), targets, pxToSec(SNAP_PX, rect)).target;
+    }
+    layer.setSnap(app.scrubTarget, duration());
+  }
+
+  function scrubEnd(e) {
+    scrubMove(e);
+    const target = app.scrubTarget;
+    app.scrubbing = false;
+    app.scrubTarget = null;
+    layer.setSnap(null);
+    if (target == null) return;
+    // YouTube seeks on release first; move the playhead onto the edge after it.
+    const place = () => {
+      if (app.video) app.video.currentTime = target;
+    };
+    setTimeout(place, 0);
+    setTimeout(place, 80);
+  }
+
+  function onBarPointer(e) {
+    if (!app.record) return;
+
+    // An edge drag owns every pointer event until the button is released.
+    if (app.drag) {
+      swallow(e);
+      if (e.type === 'pointermove') {
+        if (e.buttons & 4) dragMove(e);
+        else dragEnd(false); // released outside the window
+      } else if (e.type === 'pointerup') {
+        dragMove(e);
+        dragEnd(false);
+      }
+      return;
+    }
+
+    // While YouTube seeks, only watch where the pointer is.
+    if (app.scrubbing) {
+      if (e.type === 'pointermove') scrubMove(e);
+      else if (e.type === 'pointerup') scrubEnd(e);
+      return;
+    }
+
+    const bar = layer.attachedTo;
+    if (!bar || !bar.contains(e.target)) {
+      if (bar && e.type === 'pointermove') bar.classList.remove('memrec-edge-hover');
+      return;
+    }
+    if (e.type === 'pointermove') {
+      updateEdgeHover(e);
+      return;
+    }
+    if (e.altKey) {
+      swallow(e);
+      if (e.type === 'pointerdown' && e.button === 0) loopAt(e);
+      return;
+    }
+    if (e.button === 1) {
+      if (e.type === 'pointerdown') {
+        // Not cancelled here, so mousedown still fires and is cancelled
+        // below: that is what stops the middle-button autoscroll.
+        e.stopImmediatePropagation();
+        dragStart(e);
+      } else {
+        swallow(e);
+      }
+      return;
+    }
+    if (e.type === 'pointerdown' && e.button === 0) {
+      app.scrubbing = true;
+      scrubMove(e);
+    }
   }
 
   /** Show the real key labels of the user's keyboard layout (e.g. Ğ Ü on Turkish Q). */
@@ -392,8 +608,7 @@
       const map = await navigator.keyboard.getLayoutMap();
       const label = (code, fallback) => (map.get(code) || fallback).toLocaleUpperCase();
       panel.setKeys({
-        a: label(KEY_CODES.a, '['),
-        b: label(KEY_CODES.b, ']'),
+        mark: label(KEY_CODES.mark, 'R'),
         cycle: label(KEY_CODES.cycle, '`'),
         loop: label(KEY_CODES.loop, ';'),
       });
@@ -428,9 +643,14 @@
     }
     chrome.storage.onChanged.addListener(onStorageChanged);
     document.addEventListener('keydown', onKeyDown, true);
-    for (const type of ['pointerdown', 'mousedown', 'click']) {
+    for (const type of POINTER_TYPES) {
       window.addEventListener(type, onBarPointer, true);
     }
+    window.addEventListener('blur', () => {
+      if (app.drag) dragEnd(true);
+      app.scrubbing = false;
+      layer.setSnap(null);
+    });
     document.addEventListener('yt-navigate-finish', scan);
     window.addEventListener('popstate', scan);
     window.addEventListener('pagehide', flushSave);

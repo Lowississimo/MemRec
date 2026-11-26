@@ -1,0 +1,129 @@
+:root {
+  --bg: #fbf9f4;
+  --fg: #1c1a17;
+  --muted: #6e685d;
+  --line: #ddd6c8;
+  --hover: #f0ebe0;
+  --accent: #c2410c;
+  --unmarked: #d8d1c2;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1e1d1a;
+    --fg: #ece7dc;
+    --muted: #a39d90;
+    --line: #34312b;
+    --hover: #2a2824;
+    --accent: #fb923c;
+    --unmarked: #3a3731;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  width: 340px;
+  margin: 0;
+  padding: 12px 12px 10px;
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.45 'Bricolage Grotesque', system-ui, sans-serif;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+header strong {
+  font-size: 16px;
+  letter-spacing: 0.02em;
+}
+header .muted {
+  margin-left: auto;
+}
+.muted {
+  color: var(--muted);
+}
+.empty {
+  margin: 8px 0 12px;
+}
+ul {
+  list-style: none;
+  margin: 0 -4px;
+  padding: 0;
+  max-height: 330px;
+  overflow: auto;
+}
+li a {
+  display: grid;
+  gap: 3px;
+  padding: 7px 6px;
+  border-radius: 4px;
+  color: inherit;
+  text-decoration: none;
+}
+li a:hover,
+li a:focus-visible {
+  background: var(--hover);
+  outline: none;
+}
+.title {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.meta {
+  font-size: 12px;
+  color: var(--muted);
+}
+.map {
+  position: relative;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--unmarked);
+  overflow: hidden;
+}
+.map span {
+  position: absolute;
+  top: 0;
+  height: 100%;
+}
+.learned {
+  background: #22c55e;
+}
+.shaky {
+  background: #f59e0b;
+}
+.new {
+  background: #ef4444;
+}
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+}
+footer {
+  display: flex;
+  gap: 8px;
+}
+button {
+  flex: 1;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}

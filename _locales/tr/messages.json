@@ -6,7 +6,7 @@
     "message": "YouTube videolarında ezberlediğin kısımları yeşil, turuncu, kırmızı işaretle; arada bekleyen döngüyle tekrar et."
   },
   "actionTitle": {
-    "message": "MEMREC kütüphanesini aç"
+    "message": "MEMREC"
   },
   "statusLearned": {
     "message": "Ezberlendi"
@@ -56,11 +56,14 @@
   "shortcutsTitle": {
     "message": "Klavye kısayolları"
   },
-  "shortcutA": {
-    "message": "kısmın başlangıcını işaretle"
+  "shortcutMark": {
+    "message": "kısmın başlangıcını işaretle, bittiği yerde tekrar bas"
   },
-  "shortcutB": {
-    "message": "bitişini işaretle ve kaydet"
+  "shortcutMiddleDrag": {
+    "message": "Orta tuş + sürükle (ilerleme çubuğunda): kısmın kenarını taşı. Kenarlar yakındaki kenarlara yapışır; bir kenarı diğerinin üstüne bırakırsan kısım silinir"
+  },
+  "shortcutShift": {
+    "message": "sürüklerken basılı tut: mıknatıs kapanır"
   },
   "shortcutCycle": {
     "message": "çalan kısmın rengini değiştir"
@@ -127,18 +130,15 @@
     "message": "Daralt"
   },
   "markHintIdle": {
-    "message": "Kısmın başında $P1$, sonunda $P2$ tuşuna bas.",
+    "message": "Kısmın başında $P1$ tuşuna, sonunda tekrar $P1$ tuşuna bas.",
     "placeholders": {
       "p1": {
         "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
       }
     }
   },
   "markHintArmed": {
-    "message": "Kısım bitince $P1$ tuşuna bas.",
+    "message": "Kısım bitince tekrar $P1$ tuşuna bas.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -189,7 +189,7 @@
     "message": "Geri al"
   },
   "optTitle": {
-    "message": "MEMREC kütüphanesi"
+    "message": "MEMREC – nasıl kullanılır"
   },
   "optTagline": {
     "message": "YouTube videoların için ezber haritan."
@@ -201,13 +201,33 @@
     "message": "Bir YouTube videosu aç. MEMREC paneli videonun altında çıkar."
   },
   "optStep2": {
-    "message": "Bir kısmı işaretle: başladığı yerde Başlangıç, bittiği yerde Bitiş tuşuna bas ya da paneldeki düğmeleri kullan."
+    "message": "Bir kısmı işaretle: başladığı yerde R'ye, bittiği yerde tekrar R'ye bas. Kısım ilerleme çubuğunda renkli görünür."
   },
   "optStep3": {
-    "message": "Döngüye al. Her tekrardan sonra video bekler, sen de kısmı sesli tekrar edersin."
+    "message": "Biraz kaydı mı? Kısmın kenarını farenin orta tuşuyla tutup sürükle. Kenarlar yakındaki kenarlara mıknatıs gibi yapışır, Shift'e basılı tutarsan yapışmaz. Bir kenarı diğerinin üstüne bırakırsan kısım silinir."
   },
   "optStep4": {
-    "message": "Öğrendikçe rengini değiştir. Renkler videonun ilerleme çubuğunda görünür."
+    "message": "Döngüye al (Ş tuşu ya da kısma Alt + tıkla). Her tekrardan sonra video bekler, sen de kısmı sesli tekrar edersin."
+  },
+  "optStep5": {
+    "message": "Öğrendikçe rengini değiştir (\" tuşu): kırmızı, sonra turuncu, sonra yeşil."
+  },
+  "optGifSoon": {
+    "message": "Animasyon yakında"
+  },
+  "popTutorial": {
+    "message": "Nasıl kullanılır"
+  },
+  "popMore": {
+    "message": "Ayarlar ve yedek"
+  },
+  "popLearned": {
+    "message": "%$P1$ ezberlendi",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   },
   "optLibrary": {
     "message": "Videolar"

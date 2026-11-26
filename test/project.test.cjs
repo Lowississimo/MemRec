@@ -30,16 +30,26 @@ test('every file referenced by the manifest exists', () => {
     ...Object.values(manifest.action.default_icon),
     manifest.background.service_worker,
     manifest.options_ui.page,
+    manifest.action.default_popup,
     ...manifest.content_scripts.flatMap((c) => [...c.js, ...(c.css || [])]),
   ];
   for (const ref of refs) assert.ok(fs.existsSync(path.join(root, ref)), 'missing ' + ref);
 });
 
-test('every script and stylesheet in options.html exists', () => {
-  const html = read('src/options/options.html');
-  const refs = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1]);
-  for (const ref of refs) {
-    assert.ok(fs.existsSync(path.join(root, 'src/options', ref)), 'missing ' + ref);
+for (const page of ['src/options/options.html', 'src/popup/popup.html']) {
+  test('every script, stylesheet and image in ' + page + ' exists', () => {
+    const html = read(page);
+    const refs = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1]);
+    for (const ref of refs) {
+      assert.ok(fs.existsSync(path.join(root, path.dirname(page), ref)), 'missing ' + ref);
+    }
+  });
+}
+
+test('the bundled font files exist', () => {
+  const css = read('src/fonts/fonts.css');
+  for (const m of css.matchAll(/url\('([^']+)'\)/g)) {
+    assert.ok(fs.existsSync(path.join(root, 'src/fonts', m[1])), 'missing ' + m[1]);
   }
 });
 

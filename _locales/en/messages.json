@@ -6,7 +6,7 @@
     "message": "Mark the parts of a YouTube video you are memorizing in green, orange or red, and loop them with a pause to repeat."
   },
   "actionTitle": {
-    "message": "Open the MEMREC library"
+    "message": "MEMREC"
   },
   "statusLearned": {
     "message": "Memorized"
@@ -56,11 +56,14 @@
   "shortcutsTitle": {
     "message": "Keyboard shortcuts"
   },
-  "shortcutA": {
-    "message": "mark where a part starts"
+  "shortcutMark": {
+    "message": "mark where a part starts; press it again where it ends"
   },
-  "shortcutB": {
-    "message": "mark where it ends and save it"
+  "shortcutMiddleDrag": {
+    "message": "Middle button + drag on the progress bar: move the edge of a part. Edges snap to nearby edges; drop one edge onto the other to delete the part"
+  },
+  "shortcutShift": {
+    "message": "hold while dragging to turn the magnet off"
   },
   "shortcutCycle": {
     "message": "change the colour of the part being played"
@@ -127,13 +130,10 @@
     "message": "Collapse"
   },
   "markHintIdle": {
-    "message": "Press $P1$ where a part starts and $P2$ where it ends.",
+    "message": "Press $P1$ where a part starts and $P1$ again where it ends.",
     "placeholders": {
       "p1": {
         "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
       }
     }
   },
@@ -189,7 +189,7 @@
     "message": "Undo"
   },
   "optTitle": {
-    "message": "MEMREC library"
+    "message": "MEMREC – how to use"
   },
   "optTagline": {
     "message": "Your memorization map for YouTube videos."
@@ -201,13 +201,33 @@
     "message": "Open a YouTube video. The MEMREC panel appears under it."
   },
   "optStep2": {
-    "message": "Mark a part: press the Start key where it begins and the End key where it ends, or use the buttons in the panel."
+    "message": "Mark a part: press R where it begins and R again where it ends. It shows up in colour on the progress bar."
   },
   "optStep3": {
-    "message": "Loop it. After each pass the video waits, so you can repeat the part out loud."
+    "message": "Got it slightly wrong? Grab an edge of the part with the middle mouse button and drag it. Edges snap to nearby edges like a magnet; hold Shift to turn that off. Drop one edge onto the other to delete the part."
   },
   "optStep4": {
-    "message": "Change its colour as you learn it. The colours show on the video's progress bar."
+    "message": "Loop it (the ; key or Alt + click on the part). After each pass the video waits, so you can repeat the part out loud."
+  },
+  "optStep5": {
+    "message": "Change its colour as you learn it (the ` key): red, then orange, then green."
+  },
+  "optGifSoon": {
+    "message": "Animation coming soon"
+  },
+  "popTutorial": {
+    "message": "How to use"
+  },
+  "popMore": {
+    "message": "Settings & backup"
+  },
+  "popLearned": {
+    "message": "$P1$% memorized",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   },
   "optLibrary": {
     "message": "Videos"

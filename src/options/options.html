@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>MEMREC</title>
+    <link rel="stylesheet" href="../fonts/fonts.css" />
     <link rel="stylesheet" href="options.css" />
   </head>
   <body>
@@ -18,11 +19,14 @@
     <main>
       <section class="card" id="howto">
         <h2 data-i18n="optHowTo"></h2>
-        <ol>
-          <li data-i18n="optStep1"></li>
-          <li data-i18n="optStep2"></li>
-          <li data-i18n="optStep3"></li>
-          <li data-i18n="optStep4"></li>
+        <!-- Each step shows tutorial/<name>.gif once that file exists;
+             until then a placeholder box is shown. -->
+        <ol class="steps">
+          <li class="step"><p data-i18n="optStep1"></p><figure class="gif" data-gif="open"></figure></li>
+          <li class="step"><p data-i18n="optStep2"></p><figure class="gif" data-gif="mark"></figure></li>
+          <li class="step"><p data-i18n="optStep3"></p><figure class="gif" data-gif="drag"></figure></li>
+          <li class="step"><p data-i18n="optStep4"></p><figure class="gif" data-gif="loop"></figure></li>
+          <li class="step"><p data-i18n="optStep5"></p><figure class="gif" data-gif="status"></figure></li>
         </ol>
         <p class="legend">
           <span><i class="dot learned"></i> <span data-i18n="statusLearned"></span></span>
@@ -40,7 +44,7 @@
         <ul id="library" class="library"></ul>
       </section>
 
-      <section class="card">
+      <section class="card" id="settings">
         <h2 data-i18n="optSettings"></h2>
         <div class="field">
           <label for="pause-mode" data-i18n="pauseLabel"></label>
