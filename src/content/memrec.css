@@ -75,8 +75,56 @@
   background: #facc15;
   box-shadow: 0 0 4px #facc15;
 }
+/* Flags: a thin pole standing on the bar with a small pennant on top. */
+.memrec-flags {
+  position: absolute;
+  inset: 0;
+}
+.memrec-flag {
+  position: absolute;
+  bottom: 0;
+  width: 2px;
+  height: 16px;
+  margin-left: -1px;
+  background: #fff;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.8);
+}
+.memrec-flag::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 2px;
+  border-style: solid;
+  border-width: 4px 0 4px 8px;
+  border-color: transparent transparent transparent #60a5fa;
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.8));
+}
+/* The time balloon over a dragged edge. */
+.memrec-tip {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  transform: translateX(-50%);
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(15, 15, 15, 0.92);
+  color: #fff;
+  font: 600 12px/1.3 Roboto, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+.memrec-tip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -5px;
+  border: 5px solid transparent;
+  border-top-color: rgba(15, 15, 15, 0.92);
+}
 .memrec-preview[hidden],
 .memrec-playhead[hidden],
+.memrec-tip[hidden],
 .memrec-snap[hidden] {
   display: none;
 }

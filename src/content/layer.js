@@ -1,7 +1,8 @@
 /*
  * MEMREC — what gets drawn on the YouTube player:
  *   - the coloured layer on the progress bar (segments, a playhead line and a
- *     striped preview while a new part is being marked)
+ *     striped preview while a new part is being marked), the flags on
+ *     important moments, and a time balloon while an edge is dragged
  *   - the countdown shown during the pause between passes
  */
 (function (root) {
@@ -22,13 +23,17 @@
     const preview = el('div', 'memrec-preview');
     const playhead = el('div', 'memrec-playhead');
     const snapLine = el('div', 'memrec-snap');
+    const flagsBox = el('div', 'memrec-flags');
+    const tip = el('div', 'memrec-tip');
     preview.hidden = true;
     playhead.hidden = true;
     snapLine.hidden = true;
-    layer.append(segmentsBox, preview, playhead, snapLine);
+    tip.hidden = true;
+    layer.append(segmentsBox, flagsBox, preview, playhead, snapLine, tip);
 
     let host = null;
     let lastKey = '';
+    let lastFlagsKey = '';
 
     function attach(bar) {
       if (host === bar && layer.isConnected) return;
@@ -40,6 +45,7 @@
       layer.remove();
       host = null;
       lastKey = '';
+      lastFlagsKey = '';
     }
 
     /**
@@ -96,6 +102,35 @@
       snapLine.style.left = Math.min(100, Math.max(0, (time / duration) * 100)) + '%';
     }
 
+    /** Small flags standing on the bar, one per important moment. */
+    function setFlags(flags, duration) {
+      const key = duration + '|' + flags.map((f) => f.id + f.time).join(',');
+      if (key === lastFlagsKey) return;
+      lastFlagsKey = key;
+      if (!(duration > 0)) {
+        flagsBox.replaceChildren();
+        return;
+      }
+      flagsBox.replaceChildren(
+        ...flags.map((f) => {
+          const d = el('div', 'memrec-flag');
+          d.style.left = Math.min(100, Math.max(0, (f.time / duration) * 100)) + '%';
+          return d;
+        })
+      );
+    }
+
+    /** A balloon over the bar showing `text` at `time`; null hides it. */
+    function setTip(time, duration, text) {
+      if (time == null || !(duration > 0)) {
+        tip.hidden = true;
+        return;
+      }
+      tip.hidden = false;
+      tip.textContent = text;
+      tip.style.left = Math.min(100, Math.max(0, (time / duration) * 100)) + '%';
+    }
+
     function setVisible(visible) {
       layer.classList.toggle('memrec-hidden', !visible);
     }
@@ -107,6 +142,8 @@
       setPreview,
       setPlayhead,
       setSnap,
+      setFlags,
+      setTip,
       setVisible,
       get attachedTo() {
         return host && layer.isConnected ? host : null;

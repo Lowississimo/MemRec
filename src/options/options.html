@@ -14,6 +14,10 @@
         <h1 data-i18n="optTitle">MEMREC</h1>
         <p class="muted" data-i18n="optTagline"></p>
       </div>
+      <select id="language" class="language" aria-label="Language">
+        <option value="en">English</option>
+        <option value="tr">Türkçe</option>
+      </select>
     </header>
 
     <main>
@@ -27,12 +31,23 @@
           <li class="step"><p data-i18n="optStep3"></p><figure class="gif" data-gif="drag"></figure></li>
           <li class="step"><p data-i18n="optStep4"></p><figure class="gif" data-gif="loop"></figure></li>
           <li class="step"><p data-i18n="optStep5"></p><figure class="gif" data-gif="status"></figure></li>
+          <li class="step"><p data-i18n="optStep6"></p><figure class="gif" data-gif="flag"></figure></li>
         </ol>
         <p class="legend">
           <span><i class="dot learned"></i> <span data-i18n="statusLearned"></span></span>
           <span><i class="dot shaky"></i> <span data-i18n="statusShaky"></span></span>
           <span><i class="dot new"></i> <span data-i18n="statusNew"></span></span>
         </p>
+      </section>
+
+      <section class="card" id="shortcuts">
+        <h2 data-i18n="shortcutsTitle"></h2>
+        <table class="keys">
+          <thead>
+            <tr><th data-i18n="optKeyColumn"></th><th data-i18n="optActionColumn"></th></tr>
+          </thead>
+          <tbody id="keys"></tbody>
+        </table>
       </section>
 
       <section class="card">

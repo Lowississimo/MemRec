@@ -3,7 +3,8 @@
  *
  * Storage layout (chrome.storage.local):
  *   "settings"        -> Settings
- *   "video:<videoId>" -> VideoRecord { id, title, duration, segments, updatedAt }
+ *   "video:<videoId>" -> VideoRecord { id, title, duration, segments, flags, updatedAt }
+ *   flags are bookmarks on important moments: [{ id, time }]
  *
  * Everything read from storage or from an imported file goes through the
  * sanitize* functions, so a broken or hand-edited file cannot crash the UI.
@@ -20,6 +21,7 @@
   const VIDEO_PREFIX = 'video:';
   const STATUSES = ['learned', 'shaky', 'new'];
   const PAUSE_MODES = ['auto', 'fixed', 'off'];
+  const LABEL_MAX = 60; // characters in a part's label
 
   const DEFAULT_SETTINGS = Object.freeze({
     pauseMode: 'auto', // wait as long as the segment itself
@@ -28,7 +30,12 @@
     brush: 'new', // status used when a segment is saved with the keyboard
     showLayer: true,
     panelCollapsed: false,
+    enabled: true, // master on/off switch in the popup
+    language: 'en', // one of LANGUAGES; English unless the user picks another
   });
+
+  /** Languages the user can pick in the popup (folders under _locales). */
+  const LANGUAGES = Object.freeze(['en', 'tr']);
 
   function videoKey(id) {
     return VIDEO_PREFIX + id;
@@ -59,7 +66,15 @@
       showLayer: typeof s.showLayer === 'boolean' ? s.showLayer : DEFAULT_SETTINGS.showLayer,
       panelCollapsed:
         typeof s.panelCollapsed === 'boolean' ? s.panelCollapsed : DEFAULT_SETTINGS.panelCollapsed,
+      enabled: typeof s.enabled === 'boolean' ? s.enabled : DEFAULT_SETTINGS.enabled,
+      language: LANGUAGES.includes(s.language) ? s.language : DEFAULT_SETTINGS.language,
     };
+  }
+
+  /** A part's label: one line of plain text, at most LABEL_MAX characters. */
+  function sanitizeLabel(raw) {
+    if (typeof raw !== 'string') return '';
+    return raw.replace(/\s+/g, ' ').trim().slice(0, LABEL_MAX);
   }
 
   function sanitizeSegment(raw) {
@@ -77,6 +92,7 @@
       end,
       status: raw.status,
       plays: Number.isInteger(raw.plays) && raw.plays >= 0 ? raw.plays : 0,
+      label: sanitizeLabel(raw.label),
       createdAt: time(raw.createdAt),
       updatedAt: time(raw.updatedAt),
     };
@@ -99,6 +115,27 @@
     return out;
   }
 
+  /** Valid flags sorted by time; two flags closer than 0.1 s become one. */
+  function sanitizeFlags(list) {
+    if (!Array.isArray(list)) return [];
+    const valid = list
+      .filter((f) => f && typeof f === 'object')
+      .map((f) => ({ id: f.id, time: Number(f.time) }))
+      .filter((f) => typeof f.id === 'string' && f.id.length > 0 && f.id.length <= 64)
+      .filter((f) => Number.isFinite(f.time) && f.time >= 0)
+      .sort((a, b) => a.time - b.time);
+    const out = [];
+    const ids = new Set();
+    for (const f of valid) {
+      const prev = out[out.length - 1];
+      if (prev && f.time - prev.time < 0.1) continue;
+      if (ids.has(f.id)) continue;
+      ids.add(f.id);
+      out.push(f);
+    }
+    return out;
+  }
+
   function sanitizeVideo(raw) {
     if (!raw || typeof raw !== 'object' || !isVideoId(raw.id)) return null;
     const duration = Number(raw.duration);
@@ -107,12 +144,13 @@
       title: typeof raw.title === 'string' ? raw.title.slice(0, 300) : '',
       duration: Number.isFinite(duration) && duration > 0 ? duration : 0,
       segments: sanitizeSegments(raw.segments),
+      flags: sanitizeFlags(raw.flags),
       updatedAt: Number.isFinite(Number(raw.updatedAt)) ? Number(raw.updatedAt) : 0,
     };
   }
 
   function emptyVideo(id) {
-    return { id, title: '', duration: 0, segments: [], updatedAt: 0 };
+    return { id, title: '', duration: 0, segments: [], flags: [], updatedAt: 0 };
   }
 
   function buildBackup(videos, settings, now = Date.now()) {
@@ -177,12 +215,16 @@
     SCHEMA_VERSION,
     VIDEO_PREFIX,
     DEFAULT_SETTINGS,
+    LANGUAGES,
+    LABEL_MAX,
+    sanitizeLabel,
     videoKey,
     isVideoKey,
     isVideoId,
     sanitizeSettings,
     sanitizeSegment,
     sanitizeSegments,
+    sanitizeFlags,
     sanitizeVideo,
     emptyVideo,
     buildBackup,

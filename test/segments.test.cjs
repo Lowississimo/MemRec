@@ -133,6 +133,8 @@ test('stats totals statuses, learned share and coverage', () => {
   assert.equal(st.learnedShare, 0.5);
   assert.equal(st.coverage, 0.5);
   assert.equal(S.stats([], 0).coverage, null);
+  assert.equal(S.stats([], 0).videoShare, null);
+  assert.equal(S.stats([{ id: 'a', start: 0, end: 30, status: 'learned' }], 120).videoShare, 0.25);
 });
 
 test('toPercent maps segments onto a bar', () => {

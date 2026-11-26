@@ -18,15 +18,18 @@
   const SAVE_DELAY_MS = 400;
 
   // Physical keys (KeyboardEvent.code), so they sit in the same place on every
-  // layout: on Turkish Q they are R, ", Ş. None of them is a YouTube shortcut.
-  // R marks the start, the next R marks the end.
-  const KEY_CODES = { mark: 'KeyR', cycle: 'Backquote', loop: 'Semicolon' };
+  // layout (on Turkish Q the cycle key is "). R marks the start, the next R
+  // the end. J is YouTube's "back 10 s": it is only taken over when there is
+  // a part to loop (or a loop to stop), otherwise YouTube still gets it.
+  // B puts a flag on an important moment (YouTube has no B shortcut).
+  const KEY_CODES = { mark: 'KeyR', cycle: 'Backquote', loop: 'KeyJ', flag: 'KeyB' };
 
   // Magnet, in pixels of the progress bar (same feel on short and long videos).
   const SNAP_PX = 8; // pull towards an edge from this close
   const GRAB_PX = 10; // middle-press this close to an edge to grab it
   const DELETE_PX = 6; // drop an edge this close to the other one to delete the part
   const MARK_SNAP_MAX = 0.35; // seconds: R presses snap at most this far
+  const FLAG_NEAR_MAX = 0.5; // seconds: B this close to a flag removes it
 
   const app = {
     videoId: null,
@@ -40,22 +43,36 @@
     saveTimer: 0,
     lastLoopKey: '',
     undo: null,
-    drag: null, // { id, which, time, deleting } while an edge is dragged
+    drag: null, // { id, which, time, deleting, buttons } while an edge is dragged
     scrubbing: false, // left button held on YouTube's bar
     scrubTarget: null,
+    eatClicksUntil: 0, // after an edge drag, the trailing mouseup/click must not seek
+    off: false, // MEMREC switched off in the popup
   };
 
+  // When the extension is reloaded or updated, this copy of the script keeps
+  // running in open tabs but can no longer reach chrome.* APIs. The message
+  // is read ahead of time, while it still can be.
+  let reloadMsg = t('extReloaded');
+  const timers = [];
+  let dead = false;
+
   const layer = M.layer.createLayer();
-  const countdown = M.layer.createCountdown({ onSkip: () => looper.skipWait(performance.now()) });
   const looper = M.looper.createLooper({ video: null, onChange: onLoopChange, onPass: onPass });
-  const panel = M.panel.createPanel({
-    setA,
-    setB,
+  // Built in buildUi() once the chosen language is loaded, rebuilt when it changes.
+  let countdown = null;
+  let panel = null;
+  const panelActions = {
     cancelMark,
     setBrush: (status) => saveSettings({ brush: status }),
     stopLoop,
     loopSegment: (id) => startLoop(S.find(segments(), id)),
     setStatus: (id, status) => commit(S.setStatus(segments(), id, status)),
+    setLabel: (id, label) => {
+      const seg = S.find(segments(), id);
+      const clean = schema.sanitizeLabel(label);
+      if (seg && (seg.label || '') !== clean) commit(S.setLabel(segments(), id, clean));
+    },
     remove: removeSegment,
     seek: (id) => {
       const seg = S.find(segments(), id);
@@ -64,13 +81,35 @@
     setBound,
     saveSettings,
     toggleCollapsed: () => saveSettings({ panelCollapsed: !app.settings.panelCollapsed }),
-    openLibrary: () => chrome.runtime.sendMessage({ type: 'memrec:openLibrary' }).catch(() => {}),
-  });
+    openHelp: () => {
+      if (!contextAlive()) return shutdown();
+      chrome.runtime.sendMessage({ type: 'memrec:openHelp' }).catch(() => {});
+    },
+  };
+
+  /** (Re)create the panel and countdown with the current language's strings. */
+  function buildUi() {
+    if (panel) panel.unmount();
+    if (countdown) countdown.detach();
+    panel = M.panel.createPanel(panelActions);
+    countdown = M.layer.createCountdown({ onSkip: () => looper.skipWait(performance.now()) });
+    reloadMsg = t('extReloaded');
+  }
 
   // ---------------------------------------------------------------- helpers
 
   function segments() {
     return app.record ? app.record.segments : [];
+  }
+
+  function flags() {
+    return (app.record && app.record.flags) || [];
+  }
+
+  /** Where edges and the playhead may settle: part edges and flags. */
+  function targets(opts = {}) {
+    const extra = flags().map((f) => f.time).concat(opts.extra || []);
+    return SN.edgeTargets(segments(), opts.duration ?? duration(), { excludeId: opts.excludeId, extra });
   }
 
   function duration() {
@@ -119,9 +158,11 @@
 
   function renderLayer() {
     layer.render(drawnSegments(), duration(), looper.segmentId, app.drag);
+    layer.setFlags(flags(), duration());
   }
 
   function render() {
+    if (app.off || !panel) return;
     renderLayer();
     layer.setVisible(app.settings.showLayer && !yt.isAdPlaying(app.player));
     if (app.player) app.player.classList.toggle('memrec-on', app.settings.showLayer && !yt.isAdPlaying(app.player));
@@ -147,19 +188,63 @@
     scheduleSave();
   }
 
+  /** Replace the flag list, redraw, and save shortly after. */
+  function commitFlags(list) {
+    if (!app.record) return;
+    app.record = {
+      ...app.record,
+      flags: schema.sanitizeFlags(list),
+      title: yt.title() || app.record.title,
+      duration: duration() || app.record.duration,
+      updatedAt: Date.now(),
+    };
+    render();
+    scheduleSave();
+  }
+
   function scheduleSave() {
     clearTimeout(app.saveTimer);
     app.saveTimer = setTimeout(flushSave, SAVE_DELAY_MS);
   }
 
+  function contextAlive() {
+    try {
+      return !!(chrome.runtime && chrome.runtime.id);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /** The extension was reloaded: stop everything and ask for a page refresh. */
+  function shutdown() {
+    if (dead) return;
+    dead = true;
+    for (const id of timers) clearInterval(id);
+    clearTimeout(app.saveTimer);
+    looper.stop();
+    layer.detach();
+    if (countdown) countdown.detach();
+    document.removeEventListener('keydown', onKeyDown, true);
+    for (const type of POINTER_TYPES) window.removeEventListener(type, onBarPointer, true);
+    if (panel && !app.off) panel.fatal(reloadMsg);
+  }
+
   function flushSave() {
     clearTimeout(app.saveTimer);
     app.saveTimer = 0;
-    if (!app.record) return;
+    if (!app.record || dead) return;
+    if (!contextAlive()) {
+      shutdown();
+      return;
+    }
     store.saveVideo(app.record).catch((err) => console.warn('[MEMREC] save failed', err));
   }
 
   async function saveSettings(patch) {
+    if (!contextAlive()) {
+      shutdown();
+      return;
+    }
     app.settings = schema.sanitizeSettings({ ...app.settings, ...patch });
     render();
     const seg = looper.segmentId && S.find(segments(), looper.segmentId);
@@ -183,7 +268,7 @@
   function markTime() {
     const time = currentTime();
     const threshold = Math.min(pxToSec(SNAP_PX), MARK_SNAP_MAX);
-    return SN.snap(time, SN.edgeTargets(segments(), duration()), threshold).time;
+    return SN.snap(time, targets(), threshold).time;
   }
 
   function setA() {
@@ -224,6 +309,24 @@
     panel.updateMark(null);
   }
 
+  /** B: put a flag here, or take away the flag that is already here. */
+  function toggleFlag() {
+    if (!app.video || notice()) return;
+    const time = currentTime();
+    const near = Math.max(Math.min(pxToSec(GRAB_PX), FLAG_NEAR_MAX), 0.15);
+    const hit = flags().find((f) => Math.abs(f.time - time) <= near);
+    if (!hit) {
+      commitFlags([...flags(), { id: S.makeId(), time }]);
+      panel.toast(t('toastFlagAdded'));
+      return;
+    }
+    commitFlags(flags().filter((f) => f.id !== hit.id));
+    panel.toast(t('toastFlagRemoved'), {
+      label: t('undo'),
+      run: () => commitFlags([...flags(), hit]),
+    });
+  }
+
   /** The segment the user means: the one being looped, else the one under the playhead. */
   function targetSegment() {
     const looping = looper.segmentId && S.find(segments(), looper.segmentId);
@@ -239,14 +342,16 @@
     commit(S.setStatus(segments(), seg.id, S.nextStatus(seg.status)));
   }
 
+  /** Returns false when there was nothing to do, so the key can go to YouTube. */
   function toggleLoop() {
     if (looper.state !== 'idle') {
       stopLoop();
-      return;
+      return true;
     }
     const seg = S.at(segments(), currentTime());
-    if (seg) startLoop(seg);
-    else panel.toast(t('toastNoSegmentHere'));
+    if (!seg) return false;
+    startLoop(seg);
+    return true;
   }
 
   function startLoop(seg) {
@@ -350,7 +455,37 @@
     video.addEventListener('durationchange', render);
   }
 
+  /** Switched off in the popup: take everything off the page. */
+  function goOff() {
+    flushSave();
+    looper.stop();
+    app.off = true;
+    app.armedA = null;
+    app.drag = null;
+    app.scrubbing = false;
+    layer.setPreview(null);
+    layer.setSnap(null);
+    layer.detach();
+    if (countdown) countdown.detach();
+    if (panel) panel.unmount();
+    if (app.player) app.player.classList.remove('memrec-on');
+  }
+
   function scan() {
+    if (dead) return;
+    if (!contextAlive()) {
+      shutdown();
+      return;
+    }
+    if (!app.settings.enabled) {
+      if (!app.off) goOff();
+      return;
+    }
+    if (app.off) {
+      // Back on: the checks below attach the layer and panel again.
+      app.off = false;
+      app.videoId = undefined; // forces a fresh load of the current video
+    }
     const id = yt.videoIdFromUrl(location.href);
     if (id !== app.videoId) switchVideo(id);
     if (!id) return;
@@ -382,7 +517,7 @@
   }
 
   function tick() {
-    if (!app.video || !app.record) return;
+    if (dead || app.off || !app.video || !app.record) return;
     const result = looper.tick(now());
     if (result === 'stopped') render();
     const d = duration();
@@ -392,7 +527,7 @@
   }
 
   function onKeyDown(e) {
-    if (!app.videoId || e.ctrlKey || e.metaKey || e.altKey || yt.isTyping(e)) return;
+    if (app.off || !app.videoId || e.ctrlKey || e.metaKey || e.altKey || yt.isTyping(e)) return;
     let handled = true;
     if (app.drag) {
       if (e.code === 'Escape') {
@@ -410,7 +545,10 @@
         cycleStatus();
         break;
       case KEY_CODES.loop:
-        toggleLoop();
+        handled = toggleLoop();
+        break;
+      case KEY_CODES.flag:
+        toggleFlag();
         break;
       case 'Escape':
         if (app.armedA != null) cancelMark();
@@ -430,7 +568,7 @@
   //
   //   Alt + click            loop the part under the pointer
   //   middle button + drag   move the nearest edge of a part (magnetic);
-  //                          dropping it on the other edge deletes the part
+  //   or Alt + left drag     dropping it on the other edge deletes the part
   //   left button (YouTube)  seeking as usual, but the playhead snaps to edges
   //   Shift                  hold to turn the magnet off
 
@@ -476,17 +614,19 @@
     bar.classList.toggle('memrec-edge-hover', near);
   }
 
-  function dragStart(e) {
-    if (!barEditable()) return;
+  /** The part edge under the pointer, or null. */
+  function edgeAt(e) {
+    if (!barEditable()) return null;
     const rect = barRect();
-    const grab = SN.grabEdge(segments(), timeAt(e, rect), pxToSec(GRAB_PX, rect));
-    if (!grab) {
-      panel.toast(t('toastNoSegmentHere'));
-      return;
-    }
+    return SN.grabEdge(segments(), timeAt(e, rect), pxToSec(GRAB_PX, rect));
+  }
+
+  /** Start dragging an edge; `buttons` is the mouse button holding it (4 middle, 1 left). */
+  function dragStart(grab, buttons) {
     const seg = S.find(segments(), grab.id);
-    app.drag = { ...grab, time: seg[grab.which], deleting: false };
+    app.drag = { ...grab, time: seg[grab.which], deleting: false, buttons };
     layer.setPreview(null);
+    layer.setTip(app.drag.time, duration(), S.formatTime(app.drag.time));
     renderLayer();
   }
 
@@ -499,14 +639,15 @@
     }
     const rect = barRect();
     const raw = timeAt(e, rect);
-    const targets = SN.edgeTargets(segments(), duration(), { excludeId: d.id, extra: [currentTime()] });
-    const res = e.shiftKey ? { time: raw, target: null } : SN.snap(raw, targets, pxToSec(SNAP_PX, rect));
+    const near = targets({ excludeId: d.id, extra: [currentTime()] });
+    const res = e.shiftKey ? { time: raw, target: null } : SN.snap(raw, near, pxToSec(SNAP_PX, rect));
     const other = d.which === 'start' ? seg.end : seg.start;
     const gap = Math.max(pxToSec(DELETE_PX, rect), S.MIN_LENGTH);
     d.time = res.time;
     // Past or onto the other edge: the part is about to be deleted.
     d.deleting = d.which === 'start' ? res.time > other - gap : res.time < other + gap;
     layer.setSnap(d.deleting ? null : res.target, duration());
+    layer.setTip(res.time, duration(), d.deleting ? '✕' : S.formatTime(res.time));
     renderLayer();
   }
 
@@ -514,6 +655,7 @@
     const d = app.drag;
     app.drag = null;
     layer.setSnap(null);
+    layer.setTip(null);
     if (!d) return;
     if (cancel) render();
     else if (d.deleting) removeSegment(d.id);
@@ -526,8 +668,7 @@
     } else {
       const rect = barRect();
       // Not the very end: snapping there would finish the video.
-      const targets = SN.edgeTargets(segments(), 0);
-      app.scrubTarget = SN.snap(timeAt(e, rect), targets, pxToSec(SNAP_PX, rect)).target;
+      app.scrubTarget = SN.snap(timeAt(e, rect), targets({ duration: 0 }), pxToSec(SNAP_PX, rect)).target;
     }
     layer.setSnap(app.scrubTarget, duration());
   }
@@ -548,18 +689,23 @@
   }
 
   function onBarPointer(e) {
-    if (!app.record) return;
+    if (app.off || !app.record) return;
 
     // An edge drag owns every pointer event until the button is released.
     if (app.drag) {
       swallow(e);
       if (e.type === 'pointermove') {
-        if (e.buttons & 4) dragMove(e);
+        if (e.buttons & app.drag.buttons) dragMove(e);
         else dragEnd(false); // released outside the window
       } else if (e.type === 'pointerup') {
         dragMove(e);
         dragEnd(false);
+        app.eatClicksUntil = now() + 300;
       }
+      return;
+    }
+    if ((e.type === 'mouseup' || e.type === 'click' || e.type === 'auxclick') && now() < app.eatClicksUntil) {
+      swallow(e);
       return;
     }
 
@@ -581,7 +727,12 @@
     }
     if (e.altKey) {
       swallow(e);
-      if (e.type === 'pointerdown' && e.button === 0) loopAt(e);
+      if (e.type === 'pointerdown' && e.button === 0) {
+        // On an edge Alt + left drag moves it, anywhere else it loops the part.
+        const grab = edgeAt(e);
+        if (grab) dragStart(grab, 1);
+        else loopAt(e);
+      }
       return;
     }
     if (e.button === 1) {
@@ -589,7 +740,9 @@
         // Not cancelled here, so mousedown still fires and is cancelled
         // below: that is what stops the middle-button autoscroll.
         e.stopImmediatePropagation();
-        dragStart(e);
+        const grab = edgeAt(e);
+        if (grab) dragStart(grab, 4);
+        else if (barEditable()) panel.toast(t('toastNoSegmentHere'));
       } else {
         swallow(e);
       }
@@ -601,26 +754,17 @@
     }
   }
 
-  /** Show the real key labels of the user's keyboard layout (e.g. Ğ Ü on Turkish Q). */
-  async function loadKeyLabels() {
-    try {
-      if (!navigator.keyboard || !navigator.keyboard.getLayoutMap) return;
-      const map = await navigator.keyboard.getLayoutMap();
-      const label = (code, fallback) => (map.get(code) || fallback).toLocaleUpperCase();
-      panel.setKeys({
-        mark: label(KEY_CODES.mark, 'R'),
-        cycle: label(KEY_CODES.cycle, '`'),
-        loop: label(KEY_CODES.loop, ';'),
-      });
-    } catch (_) {
-      /* keep the defaults */
-    }
-  }
-
-  function onStorageChanged(changes, area) {
-    if (area !== 'local') return;
+  async function onStorageChanged(changes, area) {
+    if (area !== 'local' || dead) return;
     if (changes.settings) {
+      const before = app.settings;
       app.settings = schema.sanitizeSettings(changes.settings.newValue);
+      if (app.settings.language !== before.language) {
+        await M.i18n.load(app.settings.language);
+        buildUi();
+        if (!app.off) scan(); // mounts the new panel
+      }
+      if (app.settings.enabled !== before.enabled) scan();
       render();
     }
     if (!app.videoId) return;
@@ -641,6 +785,8 @@
     } catch (_) {
       /* defaults */
     }
+    await M.i18n.load(app.settings.language);
+    buildUi();
     chrome.storage.onChanged.addListener(onStorageChanged);
     document.addEventListener('keydown', onKeyDown, true);
     for (const type of POINTER_TYPES) {
@@ -657,9 +803,7 @@
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') flushSave();
     });
-    setInterval(scan, SCAN_MS);
-    setInterval(tick, TICK_MS);
-    loadKeyLabels();
+    timers.push(setInterval(scan, SCAN_MS), setInterval(tick, TICK_MS));
     scan();
   }
 

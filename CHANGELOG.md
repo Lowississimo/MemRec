@@ -8,6 +8,14 @@
 - The toolbar icon opens a small popup with your videos instead of a new tab.
 - The full page is now a step-by-step tutorial with room for an animation per step.
 - New bundled font (Bricolage Grotesque) and warmer colours on the extension pages.
+- J loops the part under the playhead (was ;). Where there is no part, J still does YouTube's "back 10 s".
+- On/off switch in the popup; the toolbar icon shows OFF while MEMREC is switched off.
+- Language menu in the popup (English, Türkçe). English is the default.
+- Simpler panel under the video: the Start/End buttons and the shortcut list moved to the tutorial page.
+- After the extension is updated, open YouTube tabs ask for a refresh instead of silently losing changes.
+- B puts a small flag on an important moment of the video; B at the same spot removes it. Edges and the playhead also snap to flags.
+- Alt + left drag on an edge moves it too, and a balloon above the bar shows the edge's time while dragging.
+- Clearer, friendlier tutorial texts.
 
 ## 0.1.0 — 2026-11-25
 

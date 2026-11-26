@@ -47,6 +47,23 @@ test('videos round-trip and empty records are deleted', async () => {
   assert.equal(schema.videoKey(ID) in area.data, false);
 });
 
+test('a video with only flags is kept, and flags are cleaned', async () => {
+  const area = memoryArea();
+  const store = createStore(area);
+  await store.saveVideo({ id: ID, title: 'T', duration: 200, updatedAt: 7, segments: [], flags: [{ id: 'f', time: 12 }] });
+  assert.deepEqual((await store.getVideo(ID)).flags, [{ id: 'f', time: 12 }]);
+  const clean = schema.sanitizeFlags([
+    { id: 'b', time: 30 },
+    { id: 'a', time: 10 },
+    { id: 'c', time: 10.05 }, // too close to a
+    { id: 'd', time: -1 },
+    { id: 'a', time: 50 }, // duplicate id
+    { time: 60 },
+    null,
+  ]);
+  assert.deepEqual(clean.map((f) => f.id), ['a', 'b']);
+});
+
 test('sanitize drops broken and overlapping segments', () => {
   const clean = schema.sanitizeSegments([
     seg('a', 0, 10),

@@ -1,13 +1,14 @@
 /*
- * MEMREC — the small window under the toolbar icon: recent videos, the
- * "show on bar" switch, and links to the tutorial / settings page.
+ * MEMREC — the small window under the toolbar icon: on/off switch, language,
+ * recent videos, the "show on bar" switch, and links to the tutorial page.
  */
 (function () {
   'use strict';
 
   const M = globalThis.MemRec;
   const S = M.segments;
-  const { t, apply } = M.i18n;
+  const i18n = M.i18n;
+  const { t } = i18n;
   const store = M.storage.createStore(chrome.storage.local);
 
   const $ = (id) => document.getElementById(id);
@@ -43,10 +44,15 @@
       map.append(span);
     }
 
+    const pctValue = Math.round((st.videoShare ?? st.learnedShare) * 100);
+    const pct = document.createElement('span');
+    pct.className = 'pct';
+    // Same scale as the meter under the video: red at 0, yellow at 50, green at 100.
+    pct.style.color = 'hsl(' + Math.round(pctValue * 1.2) + ' 80% 45%)';
+    pct.textContent = t('popLearned', [String(pctValue)]);
     const meta = document.createElement('span');
     meta.className = 'meta';
-    meta.textContent =
-      t('popLearned', [String(Math.round(st.learnedShare * 100))]) + ' · ' + t('optSegmentsCount', [String(st.count)]);
+    meta.append(pct, ' · ' + t('optSegmentsCount', [String(st.count)]));
 
     a.append(title, map, meta);
     const li = document.createElement('li');
@@ -54,15 +60,36 @@
     return li;
   }
 
+  function showSettings(settings) {
+    const on = settings.enabled;
+    $('power').setAttribute('aria-checked', String(on));
+    $('power').title = on ? t('popTurnOff') : t('popTurnOn');
+    $('power').setAttribute('aria-label', $('power').title);
+    $('off-note').hidden = on;
+    document.body.classList.toggle('off', !on);
+    $('show-layer').checked = settings.showLayer;
+    $('language').value = settings.language;
+  }
+
   async function render() {
-    const videos = await store.listVideos();
+    const [videos, settings] = await Promise.all([store.listVideos(), store.getSettings()]);
+    await i18n.load(settings.language);
+    document.documentElement.lang = settings.language;
+    i18n.apply(document);
     $('videos').replaceChildren(...videos.map(item));
     $('empty').hidden = videos.length > 0;
     $('total').textContent = videos.length ? t('optVideosCount', [String(videos.length)]) : '';
-    $('show-layer').checked = (await store.getSettings()).showLayer;
+    showSettings(settings);
   }
 
-  apply(document);
+  $('power').addEventListener('click', async () => {
+    const settings = await store.getSettings();
+    showSettings(await store.saveSettings({ enabled: !settings.enabled }));
+  });
+  $('language').addEventListener('change', async (e) => {
+    await store.saveSettings({ language: e.target.value });
+    render();
+  });
   $('show-layer').addEventListener('change', (e) => store.saveSettings({ showLayer: e.target.checked }));
   $('tutorial').addEventListener('click', () => openPage(''));
   $('more').addEventListener('click', () => openPage('#settings'));

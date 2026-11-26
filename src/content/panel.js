@@ -15,10 +15,10 @@
 
   const STYLE = `
     :host { all: initial; display: block; margin: 12px 0; --bg:#f2f2f2; --fg:#0f0f0f; --muted:#606060;
-      --line:rgba(0,0,0,.1); --btn:#fff; --btn-hover:#e5e5e5; --accent:#065fd4;
+      --line:rgba(0,0,0,.1); --btn:#fff; --btn-hover:#e5e5e5; --accent:#065fd4; --track:#d9d9d9;
       font: 400 13px/1.4 Roboto, Arial, sans-serif; color: var(--fg); }
     :host-context(html[dark]) { --bg:#272727; --fg:#f1f1f1; --muted:#aaa; --line:rgba(255,255,255,.12);
-      --btn:#3a3a3a; --btn-hover:#4a4a4a; --accent:#3ea6ff; }
+      --btn:#3a3a3a; --btn-hover:#4a4a4a; --accent:#3ea6ff; --track:#3f3f3f; }
     :host(.floating) { position: fixed; right: 16px; bottom: 16px; width: 380px; max-height: 70vh;
       overflow: auto; z-index: 2200; margin: 0; box-shadow: 0 8px 28px rgba(0,0,0,.35); border-radius: 12px; }
     .panel { background: var(--bg); border-radius: 12px; padding: 10px 12px; }
@@ -33,35 +33,51 @@
     button.icon { padding: 2px 7px; border-radius: 12px; }
     button.link { border: 0; background: none; color: var(--accent); padding: 2px 4px; }
     .body { margin-top: 8px; display: grid; gap: 8px; }
+    /* How much of the whole video is memorized: red at 0, yellow halfway, green at 100. */
+    .meter-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--muted);
+      font-variant-numeric: tabular-nums; }
+    .meter { position: relative; flex: 1; height: 8px; border-radius: 4px; overflow: hidden;
+      background: linear-gradient(90deg, #ef4444, #facc15 50%, #22c55e); }
+    .meter .rest { position: absolute; top: 0; right: 0; bottom: 0; background: var(--track); }
+    .meter-value { min-width: 38px; text-align: right; font-weight: 700; font-size: 13px; }
+    .dead .meter-row { display: none; }
     .collapsed .body { display: none; }
     .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .val { font-variant-numeric: tabular-nums; min-width: 44px; color: var(--muted); }
     .hint { color: var(--muted); }
-    kbd { font: 600 11px/1 Roboto Mono, monospace; border: 1px solid var(--line); border-bottom-width: 2px;
-      border-radius: 4px; padding: 2px 5px; background: var(--btn); }
     .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: -1px; }
     .learned { background: #22c55e; } .shaky { background: #f59e0b; } .new { background: #ef4444; }
     .brush[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
     .loop-state { font-weight: 500; }
     select, input[type=number] { background: var(--btn); border: 1px solid var(--line); border-radius: 8px; padding: 3px 6px; }
     input[type=number] { width: 64px; }
-    ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 260px; overflow: auto; }
+    ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 118px; overflow: auto;
+      overscroll-behavior: contain; scrollbar-width: thin; } /* three parts, then it scrolls */
     li { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 8px; border: 1px solid transparent; }
     li.active { border-color: var(--accent); }
     li .time { border: 0; background: none; padding: 2px 4px; font-variant-numeric: tabular-nums; }
     li .meta { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
     li .grow { flex: 1; }
+    li .label { flex: 1 1 120px; min-width: 60px; max-width: 320px; border: 1px solid transparent; border-radius: 6px;
+      background: none; padding: 2px 6px; font-weight: 500; text-overflow: ellipsis; }
+    li .label::placeholder { color: var(--muted); font-weight: 400; opacity: .8; }
+    li .label:hover { border-color: var(--line); }
+    li .label:focus { border-color: var(--accent); background: var(--btn); outline: none; }
     li .st { padding: 2px 5px; }
     li .st[aria-pressed="true"] { border-color: var(--accent); }
     .empty { color: var(--muted); margin: 0; }
-    details summary { cursor: pointer; color: var(--muted); }
-    details ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); }
     .toast { display: flex; align-items: center; gap: 8px; background: var(--fg); color: var(--bg);
       border-radius: 8px; padding: 6px 10px; }
     .toast[hidden] { display: none; }
     .toast button { background: none; border: 0; color: var(--bg); font-weight: 700; text-decoration: underline; }
+    .row[hidden] { display: none; }
+    .marking { font-weight: 500; }
+    .rec { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; animation: rec 1s ease-in-out infinite; }
+    @keyframes rec { 50% { opacity: .3; } }
     .notice { color: var(--muted); }
     .notice[hidden] { display: none; }
+    .dead .body > :not(.notice) { display: none; }
+    .dead .notice { color: var(--fg); font-weight: 500; }
   `;
 
   function h(tag, attrs, ...children) {
@@ -82,7 +98,6 @@
     const shadow = host.attachShadow({ mode: 'open' });
     shadow.append(h('style', { text: STYLE }));
 
-    let keys = { mark: 'R', cycle: '`', loop: ';' };
     let state = null;
     let toastTimer = 0;
 
@@ -104,12 +119,17 @@
       h('span', { class: 'brand', text: 'MEMREC' }),
       summary,
       h('label', { class: 'hint' }, showLayer, ' ' + t('showOnBar')),
-      h('button', { class: 'link', text: t('openLibrary'), onclick: () => actions.openLibrary() })
+      h('button', {
+        class: 'icon',
+        text: '?',
+        title: t('openHelp'),
+        'aria-label': t('openHelp'),
+        onclick: () => actions.openHelp(),
+      })
     );
 
-    // ----- marking
-    const aVal = h('span', { class: 'val', text: '—' });
-    const markHint = h('span', { class: 'hint' });
+    // ----- marking: only visible after the first R press
+    const aVal = h('span', { class: 'val' });
     const brushButtons = S.STATUSES.map((status) =>
       h(
         'button',
@@ -118,10 +138,15 @@
         ' ' + t(STATUS_LABEL[status])
       )
     );
-    const setA = h('button', { onclick: () => actions.setA() });
-    const setB = h('button', { onclick: () => actions.setB() });
     const cancel = h('button', { class: 'link', text: t('cancelMark'), onclick: () => actions.cancelMark() });
-    const markRow = h('div', { class: 'row' }, setA, aVal, setB, cancel, markHint);
+    const markRow = h(
+      'div',
+      { class: 'row marking' },
+      h('span', { class: 'rec' }),
+      h('span', { text: t('setStart') }),
+      aVal,
+      cancel
+    );
     const brushRow = h('div', { class: 'row' }, h('span', { class: 'hint', text: t('brushLabel') }), ...brushButtons);
 
     // ----- loop + pause settings
@@ -167,38 +192,50 @@
     const list = h('ol', { 'aria-label': t('segmentsList') });
     const empty = h('p', { class: 'empty', text: t('emptyList') });
 
-    // ----- notices, toast, help
+    // ----- notices, toast
     const notice = h('p', { class: 'notice' });
     const toastText = h('span');
     const toastAction = h('button');
     const toast = h('div', { class: 'toast', role: 'status' }, toastText, toastAction);
     toast.hidden = true;
-    const helpList = h('ul');
-    const help = h('details', null, h('summary', { text: t('shortcutsTitle') }), helpList);
 
-    const body = h('div', { class: 'body' }, notice, markRow, brushRow, loopRow, list, empty, toast, help);
-    const panel = h('div', { class: 'panel' }, header, body);
+    // ----- memorized share of the whole video
+    const meterRest = h('span', { class: 'rest' });
+    const meter = h('span', { class: 'meter', role: 'meter', 'aria-valuemin': '0', 'aria-valuemax': '100' }, meterRest);
+    const meterValue = h('span', { class: 'meter-value' });
+    const meterRow = h('div', { class: 'meter-row', title: t('meterTitle') }, h('span', { text: '0' }), meter, h('span', { text: '100' }), meterValue);
+
+    const body = h('div', { class: 'body' }, notice, markRow, brushRow, loopRow, list, empty, toast);
+    const panel = h('div', { class: 'panel' }, header, meterRow, body);
     shadow.append(panel);
 
     // Stop key presses inside the panel from reaching YouTube's shortcuts.
     panel.addEventListener('keydown', (e) => e.stopPropagation());
 
-    function kbd(text) {
-      return h('kbd', { text });
-    }
 
-    function renderHelp() {
-      helpList.replaceChildren(
-        h('li', null, kbd(keys.mark), ' ' + t('shortcutMark')),
-        h('li', null, kbd(keys.cycle), ' ' + t('shortcutCycle')),
-        h('li', null, kbd(keys.loop), ' ' + t('shortcutLoop')),
-        h('li', null, kbd('Esc'), ' ' + t('shortcutEsc')),
-        h('li', { text: t('shortcutAltClick') }),
-        h('li', { text: t('shortcutMiddleDrag') }),
-        h('li', null, kbd('Shift'), ' ' + t('shortcutShift'))
-      );
-      setA.replaceChildren(t('setStart') + ' ', kbd(keys.mark));
-      setB.replaceChildren(t('setEnd') + ' ', kbd(keys.mark));
+    /** The part's label: plain text you can click into and type. Saved on Enter or when you click away. */
+    function label(seg) {
+      const input = h('input', {
+        class: 'label',
+        type: 'text',
+        maxlength: '60',
+        spellcheck: 'false',
+        placeholder: t('labelPlaceholder'),
+        title: t('labelTitle'),
+        'aria-label': t('labelTitle'),
+        'data-id': seg.id,
+      });
+      input.value = seg.label || '';
+      const save = () => actions.setLabel(seg.id, input.value);
+      input.addEventListener('change', save);
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') input.blur(); // fires change
+        else if (e.key === 'Escape') {
+          input.value = seg.label || '';
+          input.blur();
+        }
+      });
+      return input;
     }
 
     function row(seg, activeId) {
@@ -231,7 +268,7 @@
           title: t('rowPlays', [String(seg.plays || 0)]),
           text: (seg.end - seg.start).toFixed(1) + ' ' + t('seconds') + ' · ×' + (seg.plays || 0),
         }),
-        h('span', { class: 'grow' }),
+        label(seg),
         h('button', { class: 'icon', title: t('rowSetStart'), text: '⇤', onclick: () => actions.setBound(seg.id, 'start') }),
         h('button', { class: 'icon', title: t('rowSetEnd'), text: '⇥', onclick: () => actions.setBound(seg.id, 'end') }),
         ...statusButtons,
@@ -245,8 +282,12 @@
 
     function renderSummary(s) {
       const st = S.stats(s.segments, s.duration);
+      const pct = Math.round((st.videoShare || 0) * 100);
       summary.textContent =
-        st.count === 0 ? t('summaryEmpty') : t('summary', [String(st.count), String(Math.round(st.learnedShare * 100))]);
+        st.count === 0 ? t('summaryEmpty') : t(st.count === 1 ? 'summaryOne' : 'summary', [String(st.count), String(pct)]);
+      meterRest.style.width = 100 - pct + '%';
+      meterValue.textContent = root.MemRec.i18n.language === 'tr' ? '%' + pct : pct + '%';
+      meter.setAttribute('aria-valuenow', String(pct));
     }
 
     /** Full redraw; called when segments, settings or the loop target change. */
@@ -263,7 +304,7 @@
       notice.hidden = !next.notice;
       notice.textContent = next.notice ? t(next.notice) : '';
       const disabled = !!next.notice;
-      for (const b of [setA, setB, ...brushButtons]) b.disabled = disabled;
+      for (const b of brushButtons) b.disabled = disabled;
 
       for (const b of brushButtons) b.setAttribute('aria-pressed', String(b.dataset.status === settings.brush));
 
@@ -275,7 +316,20 @@
       pauseUnit.hidden = settings.pauseMode !== 'fixed';
 
       const activeId = next.loop.segmentId;
+      // A redraw while a label is being typed (a loop pass, a save) must not
+      // throw the text or the cursor away.
+      const typing = shadow.activeElement && shadow.activeElement.classList.contains('label') ? shadow.activeElement : null;
+      const scroll = list.scrollTop;
       list.replaceChildren(...next.segments.map((seg) => row(seg, activeId)));
+      list.scrollTop = scroll;
+      if (typing) {
+        const again = list.querySelector('.label[data-id="' + typing.dataset.id + '"]');
+        if (again) {
+          again.value = typing.value;
+          again.focus();
+          again.setSelectionRange(typing.selectionStart, typing.selectionEnd);
+        }
+      }
       empty.hidden = next.segments.length > 0;
       updateMark(next.armedA);
       updateLoop(next.loop);
@@ -283,12 +337,8 @@
 
     function updateMark(armedA) {
       const armed = armedA != null;
-      aVal.textContent = armed ? S.formatTime(armedA) : '—';
-      cancel.hidden = !armed;
-      markHint.textContent = armed
-        ? t('markHintArmed', [keys.mark])
-        : t('markHintIdle', [keys.mark]);
-      setB.disabled = !armed || (state && !!state.notice);
+      markRow.hidden = !armed;
+      aVal.textContent = armed ? S.formatTime(armedA) : '';
     }
 
     /** Cheap update for the loop line, called on every loop state change. */
@@ -315,12 +365,6 @@
       toastTimer = setTimeout(() => (toast.hidden = true), action ? 6000 : 3000);
     }
 
-    function setKeys(next) {
-      keys = { ...keys, ...next };
-      renderHelp();
-      updateMark(state ? state.armedA : null);
-    }
-
     /** Place under the video if possible, otherwise float in the corner. */
     function mount(container) {
       if (container) {
@@ -336,16 +380,27 @@
       host.remove();
     }
 
-    renderHelp();
+    /** Replace the panel with a single message; nothing works after this. */
+    function fatal(message) {
+      clearTimeout(toastTimer);
+      panel.classList.remove('collapsed');
+      panel.classList.add('dead');
+      collapseBtn.hidden = true;
+      notice.hidden = false;
+      notice.textContent = message;
+      update = () => {}; // ignore any late redraw
+    }
+
+    updateMark(null);
 
     return {
       mount,
       unmount,
-      update,
+      fatal,
+      update: (next) => update(next),
       updateLoop,
       updateMark,
       toast: showToast,
-      setKeys,
       get mounted() {
         return host.isConnected;
       },

@@ -32,11 +32,11 @@
       return schema.sanitizeVideo(res[key]) || schema.emptyVideo(id);
     }
 
-    /** Saves the record; a record without segments is deleted instead. */
+    /** Saves the record; a record with no parts and no flags is deleted instead. */
     async function saveVideo(record) {
       const clean = schema.sanitizeVideo(record);
       if (!clean) throw new TypeError('Invalid video record');
-      if (clean.segments.length === 0) {
+      if (clean.segments.length === 0 && clean.flags.length === 0) {
         await area.remove(schema.videoKey(clean.id));
         return clean;
       }

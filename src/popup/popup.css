@@ -1,22 +1,39 @@
+/* Green = memorized, red = not yet: the popup speaks the same two colours as
+   the progress bar and the icon, on glossy neutral greys like the tutorial page. */
 :root {
-  --bg: #fbf9f4;
-  --fg: #1c1a17;
-  --muted: #6e685d;
-  --line: #ddd6c8;
-  --hover: #f0ebe0;
-  --accent: #c2410c;
-  --unmarked: #d8d1c2;
+  --bg: #eef0f3;
+  --bg-glow: #ffffff;
+  --sheen-top: #ffffff;
+  --sheen-bottom: #eef0f3;
+  --highlight: rgba(255, 255, 255, 0.9);
+  --fg: #111214;
+  --muted: #62666d;
+  --line: #d9dce1;
+  --hover: rgba(17, 18, 20, 0.05);
+  --green: #16a34a;
+  --green-soft: rgba(34, 197, 94, 0.14);
+  --red: #dc2626;
+  --red-soft: rgba(239, 68, 68, 0.12);
+  --unmarked: #d4d7dc;
+  --item-h: 66px; /* one video row in the list */
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #1e1d1a;
-    --fg: #ece7dc;
-    --muted: #a39d90;
-    --line: #34312b;
-    --hover: #2a2824;
-    --accent: #fb923c;
-    --unmarked: #3a3731;
+    --bg: #0e0f10;
+    --bg-glow: #2c2e33;
+    --sheen-top: #222326;
+    --sheen-bottom: #16171a;
+    --highlight: rgba(255, 255, 255, 0.09);
+    --fg: #f2f3f5;
+    --muted: #9a9ea6;
+    --line: #2b2d31;
+    --hover: rgba(255, 255, 255, 0.06);
+    --green: #22c55e;
+    --green-soft: rgba(34, 197, 94, 0.16);
+    --red: #ef4444;
+    --red-soft: rgba(239, 68, 68, 0.16);
+    --unmarked: #33363b;
   }
 }
 * {
@@ -25,40 +42,132 @@
 body {
   width: 340px;
   margin: 0;
-  padding: 12px 12px 10px;
-  background: var(--bg);
+  padding: 0 0 10px;
+  background: radial-gradient(ellipse 120% 70% at 50% -20%, var(--bg-glow), transparent 70%) no-repeat, var(--bg);
   color: var(--fg);
   font: 14px/1.45 'Bricolage Grotesque', system-ui, sans-serif;
 }
+
+/* ----- header: green → red stripe on top, like the icon */
 header {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 8px;
+  padding: 12px 12px 10px;
+  border-top: 3px solid;
+  border-image: linear-gradient(90deg, var(--green) 0 50%, var(--red) 50% 100%) 1;
 }
-header strong {
-  font-size: 16px;
-  letter-spacing: 0.02em;
+.wordmark {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  margin-right: auto;
 }
-header .muted {
-  margin-left: auto;
+.mem {
+  color: var(--green);
+}
+.rec {
+  color: var(--red);
 }
 .muted {
   color: var(--muted);
 }
+
+/* on/off switch: green when on, red when off */
+.power {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--green);
+  cursor: pointer;
+  flex: none;
+  transition: background 0.15s;
+}
+.power .knob {
+  position: absolute;
+  top: 2px;
+  left: 18px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: left 0.15s;
+}
+.power[aria-checked='false'] {
+  background: var(--red);
+}
+.power[aria-checked='false'] .knob {
+  left: 2px;
+}
+.power:focus-visible,
+select:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+select {
+  font: inherit;
+  font-size: 13px;
+  color: inherit;
+  background: linear-gradient(180deg, var(--sheen-top), var(--sheen-bottom));
+  box-shadow: inset 0 1px 0 var(--highlight);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 3px 4px;
+  cursor: pointer;
+}
+
+.off-note {
+  margin: 0 12px 8px;
+  padding: 7px 10px;
+  border-radius: 4px;
+  background: var(--red-soft);
+  color: var(--red);
+  font-weight: 600;
+}
+body.off ul,
+body.off .toggle {
+  opacity: 0.45;
+}
+
+/* ----- list */
+.list-head {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 12px 2px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.list-head .muted {
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+}
 .empty {
-  margin: 8px 0 12px;
+  margin: 8px 12px 12px;
 }
 ul {
   list-style: none;
-  margin: 0 -4px;
-  padding: 0;
-  max-height: 330px;
+  margin: 0;
+  padding: 0 6px;
+  /* Three videos, then the list scrolls. */
+  max-height: calc(3 * var(--item-h));
   overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+li {
+  height: var(--item-h);
 }
 li a {
   display: grid;
-  gap: 3px;
+  gap: 4px;
   padding: 7px 6px;
   border-radius: 4px;
   color: inherit;
@@ -78,6 +187,13 @@ li a:focus-visible {
 .meta {
   font-size: 12px;
   color: var(--muted);
+}
+.meta .pct {
+  font-weight: 700;
+  color: var(--red);
+}
+.meta .pct.good {
+  color: var(--green);
 }
 .map {
   position: relative;
@@ -100,30 +216,55 @@ li a:focus-visible {
 .new {
   background: #ef4444;
 }
+
+/* ----- bottom */
 .toggle {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 10px 0;
+  margin: 8px 12px 10px;
   padding-top: 10px;
   border-top: 1px solid var(--line);
   cursor: pointer;
 }
+.toggle input {
+  accent-color: var(--green);
+}
 footer {
   display: flex;
   gap: 8px;
+  padding: 0 12px;
 }
-button {
+footer button {
   flex: 1;
   font: inherit;
-  color: inherit;
-  background: none;
-  border: 1px solid var(--line);
+  font-weight: 600;
   border-radius: 4px;
-  padding: 6px 8px;
+  padding: 7px 8px;
   cursor: pointer;
 }
-button:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+#tutorial {
+  color: #fff;
+  background: linear-gradient(180deg, #34d36e, var(--green));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  border: 1px solid var(--green);
+}
+#tutorial:hover {
+  filter: brightness(1.08);
+}
+#more {
+  color: inherit;
+  background: linear-gradient(180deg, var(--sheen-top), var(--sheen-bottom));
+  box-shadow: inset 0 1px 0 var(--highlight);
+  border: 1px solid var(--line);
+}
+#more:hover {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+/* the open dropdown list cannot show a gradient */
+select option {
+  background: var(--bg);
+  color: var(--fg);
 }

@@ -30,10 +30,11 @@ Works in Chrome, Edge, Brave and other Chromium browsers (version 116+).
 | --- | --- | --- |
 | `R` | `R` | Mark where a part starts; press again where it ends |
 | `` ` `` | `"` | Change the colour of the part being played |
-| `;` | `Ş` | Loop the part being played / stop |
+| `J` | `J` | Loop the part being played / stop (on empty space J keeps YouTube's "back 10 s") |
+| `B` | `B` | Put a flag on an important moment / remove the flag there |
 | `Esc` | `Esc` | Cancel marking / stop the loop |
 | `Alt` + click on the bar | | Loop the part you clicked |
-| Middle button + drag on the bar | | Move the edge of a part; drop it onto the other edge to delete the part |
+| Middle button (or `Alt` + left button) + drag on an edge | | Move the edge of a part; drop it onto the other edge to delete the part |
 | `Shift` (while dragging or seeking) | | Turn the magnet off |
 
 Edges are magnetic: dragged edges, R presses and the playhead when you seek snap onto nearby part edges, so parts meet without gaps.

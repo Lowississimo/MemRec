@@ -164,10 +164,57 @@
     }
   }
 
+  /**
+   * The shortcuts table. Keys are physical positions (KeyboardEvent.code), so
+   * the label comes from the user's layout: KeyR and KeyJ are R and J
+   * everywhere, Backquote is " on Turkish Q.
+   */
+  async function renderKeys() {
+    let layout = null;
+    try {
+      if (navigator.keyboard && navigator.keyboard.getLayoutMap) layout = await navigator.keyboard.getLayoutMap();
+    } catch (_) {
+      /* fall back to US labels */
+    }
+    const key = (code, fallback) => ((layout && layout.get(code)) || fallback).toLocaleUpperCase();
+    const rows = [
+      [[key('KeyR', 'r')], 'shortcutMark'],
+      [[key('Backquote', '`')], 'shortcutCycle'],
+      [[key('KeyJ', 'j')], 'shortcutLoop'],
+      [[key('KeyB', 'b')], 'shortcutFlag'],
+      [['Esc'], 'shortcutEsc'],
+      [[t('optMouseAlt')], 'shortcutAltClick'],
+      [[t('optMouseMiddle')], 'shortcutMiddleDrag'],
+      [['Shift'], 'shortcutShift'],
+    ];
+    $('keys').replaceChildren(
+      ...rows.map(([keys, message]) => {
+        const tr = document.createElement('tr');
+        const k = document.createElement('td');
+        for (const label of keys) {
+          const kbd = document.createElement('kbd');
+          kbd.textContent = label;
+          k.append(kbd);
+        }
+        const what = document.createElement('td');
+        what.textContent = t(message);
+        tr.append(k, what);
+        return tr;
+      })
+    );
+  }
+
   async function init() {
+    const first = await store.getSettings();
+    await M.i18n.load(first.language);
     apply(document);
     loadGifs();
-    document.documentElement.lang = chrome.i18n.getUILanguage();
+    renderKeys();
+    document.documentElement.lang = first.language;
+    const language = document.getElementById('language');
+    language.value = first.language;
+    // Saving triggers storage.onChanged below, which reloads the page in the new language.
+    language.addEventListener('change', () => store.saveSettings({ language: language.value }));
     document.title = t('optTitle');
     showSettings(await store.getSettings());
     await renderLibrary();
@@ -185,7 +232,11 @@
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== 'local') return;
       if (Object.keys(changes).some(M.schema.isVideoKey)) renderLibrary();
-      if (changes.settings) showSettings(M.schema.sanitizeSettings(changes.settings.newValue));
+      if (changes.settings) {
+        const next = M.schema.sanitizeSettings(changes.settings.newValue);
+        if (next.language !== M.i18n.language) location.reload(); // redraw every string
+        else showSettings(next);
+      }
     });
   }
 

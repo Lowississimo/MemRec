@@ -20,9 +20,6 @@
   "showOnBar": {
     "message": "Show on bar"
   },
-  "openLibrary": {
-    "message": "Library"
-  },
   "cancelMark": {
     "message": "Cancel"
   },
@@ -60,28 +57,28 @@
     "message": "mark where a part starts; press it again where it ends"
   },
   "shortcutMiddleDrag": {
-    "message": "Middle button + drag on the progress bar: move the edge of a part. Edges snap to nearby edges; drop one edge onto the other to delete the part"
+    "message": "on the progress bar: hold the edge of a part and pull it. Near a neighbouring edge it joins up; drop one edge onto the other to delete the part"
   },
   "shortcutShift": {
-    "message": "hold while dragging to turn the magnet off"
+    "message": "hold while pulling: the edge stays exactly where you let go, without joining anything"
   },
   "shortcutCycle": {
     "message": "change the colour of the part being played"
   },
   "shortcutLoop": {
-    "message": "loop the part being played, or stop the loop"
+    "message": "loop the part being played, or stop the loop (on empty space J still skips back 10 s)"
+  },
+  "shortcutFlag": {
+    "message": "put a flag on an important moment; press again at the same spot to remove it"
   },
   "shortcutEsc": {
     "message": "cancel marking, or stop the loop"
   },
   "shortcutAltClick": {
-    "message": "Alt + click on the progress bar: loop the part you clicked"
+    "message": "on the progress bar: loop the part you clicked"
   },
   "setStart": {
     "message": "Start"
-  },
-  "setEnd": {
-    "message": "End"
   },
   "rowSeek": {
     "message": "Jump to the start"
@@ -109,11 +106,17 @@
   "rowDelete": {
     "message": "Delete"
   },
+  "labelPlaceholder": {
+    "message": "+ label"
+  },
+  "labelTitle": {
+    "message": "Write a label for this part (Enter saves it)"
+  },
   "summaryEmpty": {
     "message": "Mark the parts you want to memorize"
   },
   "summary": {
-    "message": "$P1$ parts · $P2$% memorized",
+    "message": "$P1$ parts · $P2$% of the video memorized",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -123,27 +126,22 @@
       }
     }
   },
+  "summaryOne": {
+    "message": "1 part · $P2$% of the video memorized",
+    "placeholders": {
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "meterTitle": {
+    "message": "How much of the whole video you have memorized (total length of the green parts)"
+  },
   "expand": {
     "message": "Expand"
   },
   "collapse": {
     "message": "Collapse"
-  },
-  "markHintIdle": {
-    "message": "Press $P1$ where a part starts and $P1$ again where it ends.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
-  "markHintArmed": {
-    "message": "Press $P1$ when the part ends.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
   },
   "loopOff": {
     "message": "Loop off"
@@ -185,6 +183,9 @@
   "toastDeleted": {
     "message": "Part deleted."
   },
+  "extReloaded": {
+    "message": "MEMREC was updated. Refresh this page (F5) to keep marking — changes made here now would not be saved."
+  },
   "undo": {
     "message": "Undo"
   },
@@ -198,19 +199,22 @@
     "message": "How it works"
   },
   "optStep1": {
-    "message": "Open a YouTube video. The MEMREC panel appears under it."
+    "message": "When you open a YouTube video, the MEMREC panel appears right under it."
   },
   "optStep2": {
-    "message": "Mark a part: press R where it begins and R again where it ends. It shows up in colour on the progress bar."
+    "message": "Press R where the part you want to memorize begins, and press R once more where it ends. The part then shows up in colour on the video's progress bar."
   },
   "optStep3": {
-    "message": "Got it slightly wrong? Grab an edge of the part with the middle mouse button and drag it. Edges snap to nearby edges like a magnet; hold Shift to turn that off. Drop one edge onto the other to delete the part."
+    "message": "Did the start or end of your part come out a little off? Hold its edge with the middle mouse button, or with Alt + left click, and pull it left or right. While you pull, a balloon above shows exactly which second of the video the edge is on. Bring an edge close to a neighbouring part and the two join up exactly. To delete a part, simply drop one of its edges onto the other."
   },
   "optStep4": {
-    "message": "Loop it (the ; key or Alt + click on the part). After each pass the video waits, so you can repeat the part out loud."
+    "message": "Press J to hear the part again and again. After every pass the video waits for a moment so you can repeat what you heard out loud. You can change how long it waits in the settings."
   },
   "optStep5": {
-    "message": "Change its colour as you learn it (the ` key): red, then orange, then green."
+    "message": "As you learn it, change the part's colour with the ` key: red means not yet, orange means you're still mixing it up, green means memorized."
+  },
+  "optStep6": {
+    "message": "Is there an important moment in the video? Press B right there and a small flag appears on the progress bar. Press B at the same spot again to take the flag away."
   },
   "optGifSoon": {
     "message": "Animation coming soon"
@@ -317,5 +321,35 @@
   },
   "optPrivacy": {
     "message": "MEMREC does not send your data anywhere. Everything stays in this browser."
+  },
+  "openHelp": {
+    "message": "How to use and shortcuts"
+  },
+  "optKeyColumn": {
+    "message": "Key"
+  },
+  "optActionColumn": {
+    "message": "What it does"
+  },
+  "optMouseMiddle": {
+    "message": "Middle button or Alt + left drag"
+  },
+  "optMouseAlt": {
+    "message": "Alt + click"
+  },
+  "popOffNote": {
+    "message": "MEMREC is off. Nothing is shown on YouTube."
+  },
+  "popTurnOff": {
+    "message": "Turn MEMREC off"
+  },
+  "popTurnOn": {
+    "message": "Turn MEMREC on"
+  },
+  "toastFlagAdded": {
+    "message": "Flag added."
+  },
+  "toastFlagRemoved": {
+    "message": "Flag removed."
   }
 }

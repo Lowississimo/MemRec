@@ -20,9 +20,6 @@
   "showOnBar": {
     "message": "Çubukta göster"
   },
-  "openLibrary": {
-    "message": "Kütüphane"
-  },
   "cancelMark": {
     "message": "İptal"
   },
@@ -60,28 +57,28 @@
     "message": "kısmın başlangıcını işaretle, bittiği yerde tekrar bas"
   },
   "shortcutMiddleDrag": {
-    "message": "Orta tuş + sürükle (ilerleme çubuğunda): kısmın kenarını taşı. Kenarlar yakındaki kenarlara yapışır; bir kenarı diğerinin üstüne bırakırsan kısım silinir"
+    "message": "ilerleme çubuğunda: kısmın kenarını tutup çekin. Yandaki kenara yaklaşınca ona birleşir; bir kenarı diğerinin üstüne bırakırsanız kısım silinir"
   },
   "shortcutShift": {
-    "message": "sürüklerken basılı tut: mıknatıs kapanır"
+    "message": "çekerken basılı tutun: kenar hiçbir yere birleşmeden tam bıraktığınız yerde kalır"
   },
   "shortcutCycle": {
     "message": "çalan kısmın rengini değiştir"
   },
   "shortcutLoop": {
-    "message": "çalan kısmı döngüye al ya da döngüyü durdur"
+    "message": "çalan kısmı döngüye al ya da döngüyü durdur (kısım olmayan yerde J yine 10 sn geri sarar)"
+  },
+  "shortcutFlag": {
+    "message": "önemli bir ana bayrak koyar; aynı yerde tekrar basarsanız bayrağı kaldırır"
   },
   "shortcutEsc": {
     "message": "işaretlemeyi iptal et ya da döngüyü durdur"
   },
   "shortcutAltClick": {
-    "message": "Alt + ilerleme çubuğuna tıkla: tıkladığın kısmı döngüye al"
+    "message": "ilerleme çubuğunda: tıkladığınız kısmı döngüye alır"
   },
   "setStart": {
     "message": "Başlangıç"
-  },
-  "setEnd": {
-    "message": "Bitiş"
   },
   "rowSeek": {
     "message": "Başına git"
@@ -109,11 +106,17 @@
   "rowDelete": {
     "message": "Sil"
   },
+  "labelPlaceholder": {
+    "message": "+ etiket"
+  },
+  "labelTitle": {
+    "message": "Bu kısma bir etiket yazın (Enter ile kaydedilir)"
+  },
   "summaryEmpty": {
     "message": "Ezberlemek istediğin kısımları işaretle"
   },
   "summary": {
-    "message": "$P1$ kısım · %$P2$ ezberlendi",
+    "message": "$P1$ kısım · videonun %$P2$ kadarı ezberlendi",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -123,27 +126,22 @@
       }
     }
   },
+  "summaryOne": {
+    "message": "1 kısım · videonun %$P2$ kadarı ezberlendi",
+    "placeholders": {
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "meterTitle": {
+    "message": "Videonun tamamının ne kadarını ezberlediniz (yeşil kısımların toplam süresi)"
+  },
   "expand": {
     "message": "Genişlet"
   },
   "collapse": {
     "message": "Daralt"
-  },
-  "markHintIdle": {
-    "message": "Kısmın başında $P1$ tuşuna, sonunda tekrar $P1$ tuşuna bas.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
-  "markHintArmed": {
-    "message": "Kısım bitince tekrar $P1$ tuşuna bas.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
   },
   "loopOff": {
     "message": "Döngü kapalı"
@@ -185,6 +183,9 @@
   "toastDeleted": {
     "message": "Kısım silindi."
   },
+  "extReloaded": {
+    "message": "MEMREC güncellendi. İşaretlemeye devam etmek için sayfayı yenile (F5). Şu an burada yapılan değişiklikler kaydedilmez."
+  },
   "undo": {
     "message": "Geri al"
   },
@@ -198,19 +199,22 @@
     "message": "Nasıl kullanılır?"
   },
   "optStep1": {
-    "message": "Bir YouTube videosu aç. MEMREC paneli videonun altında çıkar."
+    "message": "Bir YouTube videosu açtığınızda MEMREC paneli videonuzun hemen altında belirecektir."
   },
   "optStep2": {
-    "message": "Bir kısmı işaretle: başladığı yerde R'ye, bittiği yerde tekrar R'ye bas. Kısım ilerleme çubuğunda renkli görünür."
+    "message": "Ezberlemek istediğiniz kısmın başladığı yerde R tuşuna basın, bittiği yerde bir kez daha R'ye basın. Seçtiğiniz kısım videonun ilerleme çubuğunda renkli olarak görünür."
   },
   "optStep3": {
-    "message": "Biraz kaydı mı? Kısmın kenarını farenin orta tuşuyla tutup sürükle. Kenarlar yakındaki kenarlara mıknatıs gibi yapışır, Shift'e basılı tutarsan yapışmaz. Bir kenarı diğerinin üstüne bırakırsan kısım silinir."
+    "message": "Seçtiğiniz kısmın başı ya da sonu biraz mı kaydı? Kısmın kenarını farenizin orta tuşuyla ya da Alt + sol tıkla tutup sağa sola çekerek düzeltin. Çekerken üstte çıkan balonda kenarın videonun kaçıncı saniyesine denk geldiğini görürsünüz. Kenarı yandaki bir kısmın kenarına yaklaştırırsanız ikisi tam olarak birleşir. Kısmı silmek isterseniz bir kenarını diğer kenarın üstüne getirip bırakmanız yeterli."
   },
   "optStep4": {
-    "message": "Döngüye al (Ş tuşu ya da kısma Alt + tıkla). Her tekrardan sonra video bekler, sen de kısmı sesli tekrar edersin."
+    "message": "Kısmı tekrar tekrar dinlemek için J tuşuna basın. Her tekrardan sonra video kısa bir süre bekler, siz de duyduğunuzu sesli olarak tekrar edersiniz. Bu bekleme süresini ayarlardan istediğiniz gibi değiştirebilirsiniz."
   },
   "optStep5": {
-    "message": "Öğrendikçe rengini değiştir (\" tuşu): kırmızı, sonra turuncu, sonra yeşil."
+    "message": "Öğrendikçe kısmın rengini \" tuşuyla değiştirebilirsiniz: kırmızı henüz ezberlenmedi, turuncu karıştırıyorum, yeşil ezberlendi demektir."
+  },
+  "optStep6": {
+    "message": "Videoda önemli bir an mı var? O anda B tuşuna basın, ilerleme çubuğunda küçük bir bayrak belirir. Bayrağı kaldırmak için aynı yerde tekrar B'ye basın."
   },
   "optGifSoon": {
     "message": "Animasyon yakında"
@@ -317,5 +321,35 @@
   },
   "optPrivacy": {
     "message": "MEMREC verilerini hiçbir yere göndermez. Her şey bu tarayıcıda kalır."
+  },
+  "openHelp": {
+    "message": "Nasıl kullanılır ve kısayollar"
+  },
+  "optKeyColumn": {
+    "message": "Tuş"
+  },
+  "optActionColumn": {
+    "message": "Ne yapar"
+  },
+  "optMouseMiddle": {
+    "message": "Orta tuş ya da Alt + sol tıkla çek"
+  },
+  "optMouseAlt": {
+    "message": "Alt + tıkla"
+  },
+  "popOffNote": {
+    "message": "MEMREC kapalı. YouTube'da hiçbir şey gösterilmiyor."
+  },
+  "popTurnOff": {
+    "message": "MEMREC'i kapat"
+  },
+  "popTurnOn": {
+    "message": "MEMREC'i aç"
+  },
+  "toastFlagAdded": {
+    "message": "Bayrak kondu."
+  },
+  "toastFlagRemoved": {
+    "message": "Bayrak kaldırıldı."
   }
 }

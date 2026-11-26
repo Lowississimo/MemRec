@@ -121,6 +121,10 @@
     return segments.map((s) => (s.id === id ? { ...s, status, updatedAt: now } : s));
   }
 
+  function setLabel(segments, id, label, now = Date.now()) {
+    return segments.map((s) => (s.id === id ? { ...s, label, updatedAt: now } : s));
+  }
+
   function nextStatus(status) {
     const i = CYCLE.indexOf(status);
     return CYCLE[(i + 1) % CYCLE.length];
@@ -147,7 +151,8 @@
 
   /**
    * Totals per status in seconds.
-   * learnedShare = learned / marked time; coverage = marked time / duration.
+   * learnedShare = learned / marked time; coverage = marked time / duration;
+   * videoShare = learned / duration (how much of the whole video is memorized).
    */
   function stats(segments, duration) {
     const totals = { learned: 0, shaky: 0, new: 0 };
@@ -164,6 +169,7 @@
       marked: round(marked),
       learnedShare: marked > 0 ? totals.learned / marked : 0,
       coverage: d ? Math.min(1, marked / d) : null,
+      videoShare: d ? Math.min(1, totals.learned / d) : null,
     };
   }
 
@@ -209,6 +215,7 @@
     paint,
     resize,
     setStatus,
+    setLabel,
     nextStatus,
     addPlay,
     remove,

@@ -9,10 +9,22 @@
   <body>
     <header>
       <img src="../../icons/icon-32.png" alt="" width="22" height="22" />
-      <strong>MEMREC</strong>
-      <span class="muted" id="total"></span>
+      <strong class="wordmark"><span class="mem">MEM</span><span class="rec">REC</span></strong>
+      <button id="power" class="power" type="button" role="switch" aria-checked="true">
+        <span class="knob"></span>
+      </button>
+      <select id="language" aria-label="Language">
+        <option value="en">English</option>
+        <option value="tr">Türkçe</option>
+      </select>
     </header>
 
+    <p class="off-note" id="off-note" data-i18n="popOffNote" hidden></p>
+
+    <div class="list-head">
+      <span data-i18n="optLibrary"></span>
+      <span class="muted" id="total"></span>
+    </div>
     <p class="muted empty" id="empty" data-i18n="optEmpty" hidden></p>
     <ul id="videos"></ul>
 
