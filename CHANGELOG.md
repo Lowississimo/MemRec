@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix: typing a label in the panel no longer triggers YouTube shortcuts (Space paused the video).
+- Fix: new parts behind the playhead were hidden under YouTube's played bar until the page was reloaded.
 - Parts can overlap: a new part goes on top as a layer and no longer cuts or merges the part underneath.
 - Ctrl + Z undoes the last change to parts and flags; Ctrl + Y (or Ctrl + Shift + Z) redoes it.
 - Library page (popup → Library): every studied video as a grid of thumbnails with its memorization map, share learned and clickable flag/label tags; filter and sort.

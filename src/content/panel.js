@@ -100,6 +100,15 @@
     const host = h('div', { id: 'memrec-panel-host' });
     const shadow = host.attachShadow({ mode: 'open' });
     shadow.append(h('style', { text: STYLE }));
+    // Seen from the page, a key typed in our text boxes comes from this host
+    // element, so YouTube would take Space, K, J, L, F… as player shortcuts.
+    // While typing, keys stay inside the panel.
+    for (const type of ['keydown', 'keypress', 'keyup']) {
+      shadow.addEventListener(type, (e) => {
+        const el = e.target;
+        if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) e.stopPropagation();
+      });
+    }
 
     let state = null;
     let toastTimer = 0;

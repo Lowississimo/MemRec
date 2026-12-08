@@ -4,7 +4,11 @@
   position: absolute;
   inset: 0;
   pointer-events: none; /* clicks still reach YouTube's seek bar */
-  z-index: 40;
+  z-index: 60; /* above every bar YouTube draws (played, loaded, hover, chapters) */
+}
+/* YouTube's round playhead stays above the parts. */
+#movie_player.memrec-on .ytp-scrubber-container {
+  z-index: 61;
 }
 .memrec-layer.memrec-hidden {
   display: none;

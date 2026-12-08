@@ -45,8 +45,14 @@
     return first(SELECTORS.video);
   }
 
+  /** The main player's progress bar; when there are several, the one that is laid out. */
   function findProgressBar() {
-    return first(SELECTORS.progressBar);
+    for (const sel of SELECTORS.progressBar) {
+      const all = document.querySelectorAll(sel);
+      for (const el of all) if (el.getBoundingClientRect().width > 0) return el;
+      if (all.length) return all[0];
+    }
+    return null;
   }
 
   function findPanelHost() {
