@@ -4,7 +4,7 @@
  * Pure functions, no DOM and no chrome.* APIs, so they run both inside the
  * extension and under `node --test`.
  *
- * A "segment" is a marked range of a video with a memorization status:
+ * A "segment" is a marked range of a video with a study status:
  *   { id, start, end, status, plays, createdAt, updatedAt }
  * Times are in seconds. Parts may overlap: they stack like layers, the
  * newest (latest createdAt) on top. Overlapping never cuts or merges the
@@ -17,7 +17,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  /** learned = memorized (green), shaky = mixing it up (orange), new = not yet (red). */
+  /** learned = known (green), shaky = mixing it up (orange), new = not yet (red). */
   const STATUSES = Object.freeze(['learned', 'shaky', 'new']);
   const CYCLE = Object.freeze(['new', 'shaky', 'learned']);
 
@@ -202,7 +202,7 @@
    * Totals per status in seconds, counting only what shows (the top part
    * where parts overlap), so overlapping time is not counted twice.
    * learnedShare = learned / marked time; coverage = marked time / duration;
-   * videoShare = learned / duration (how much of the whole video is memorized).
+   * videoShare = learned / duration (how much of the whole video is learned).
    */
   function stats(segments, duration) {
     const totals = { learned: 0, shaky: 0, new: 0 };

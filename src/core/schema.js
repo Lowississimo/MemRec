@@ -5,6 +5,9 @@
  *   "settings"        -> Settings
  *   "video:<videoId>" -> VideoRecord { id, title, duration, segments, flags, updatedAt }
  *   flags are bookmarks on important moments: [{ id, time, label }]
+ *   "folders"         -> Folders { list: [{ id, name }], of: { <videoId>: <folderId> } }
+ *                        (kept apart from the videos, so a YouTube tab saving its
+ *                        record can never undo a move made in the library)
  *
  * Everything read from storage or from an imported file goes through the
  * sanitize* functions, so a broken or hand-edited file cannot crash the UI.
@@ -164,17 +167,47 @@
     };
   }
 
+  const FOLDER_NAME_MAX = 40;
+  const FOLDERS_MAX = 200;
+
+  function sanitizeFolderName(raw) {
+    if (typeof raw !== 'string') return '';
+    return raw.replace(/\s+/g, ' ').trim().slice(0, FOLDER_NAME_MAX);
+  }
+
+  /** Folder list (unique ids, non-empty names) and video -> folder map (only to listed folders). */
+  function sanitizeFolders(raw) {
+    const src = raw && typeof raw === 'object' ? raw : {};
+    const list = [];
+    const ids = new Set();
+    for (const f of Array.isArray(src.list) ? src.list : []) {
+      if (!f || typeof f !== 'object') continue;
+      const id = typeof f.id === 'string' && f.id.length > 0 && f.id.length <= 64 ? f.id : null;
+      const name = sanitizeFolderName(f.name);
+      if (!id || !name || ids.has(id) || list.length >= FOLDERS_MAX) continue;
+      ids.add(id);
+      list.push({ id, name });
+    }
+    const of = {};
+    const map = src.of && typeof src.of === 'object' ? src.of : {};
+    for (const videoId of Object.keys(map)) {
+      if (isVideoId(videoId) && ids.has(map[videoId])) of[videoId] = map[videoId];
+    }
+    return { list, of };
+  }
+
   function emptyVideo(id) {
     return { id, title: '', duration: 0, segments: [], flags: [], updatedAt: 0 };
   }
 
-  function buildBackup(videos, settings, now = Date.now()) {
+  function buildBackup(videos, settings, now = Date.now(), folders) {
     return {
       app: APP,
       schema: SCHEMA_VERSION,
       exportedAt: new Date(now).toISOString(),
       settings: sanitizeSettings(settings),
       videos: videos.map(sanitizeVideo).filter(Boolean),
+      folders: sanitizeFolders(folders),
     };
   }
 
@@ -198,6 +231,7 @@
     return {
       settings: sanitizeSettings(data.settings),
       videos: data.videos.map(sanitizeVideo).filter(Boolean),
+      folders: sanitizeFolders(data.folders), // older backups have none
     };
   }
 
@@ -245,6 +279,9 @@
     sanitizeSegments,
     sanitizeFlags,
     sanitizeVideo,
+    FOLDER_NAME_MAX,
+    sanitizeFolderName,
+    sanitizeFolders,
     emptyVideo,
     buildBackup,
     parseBackup,

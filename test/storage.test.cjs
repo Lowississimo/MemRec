@@ -147,3 +147,58 @@ test('parseBackup reports why a file was rejected', () => {
   assert.throws(() => schema.parseBackup('{"app":"other","videos":[]}'), { code: 'format' });
   assert.throws(() => schema.parseBackup('{"app":"memrec","schema":99,"videos":[]}'), { code: 'version' });
 });
+
+test('folders: create, move, rename, delete keeps the videos', async () => {
+  const store = createStore(memoryArea());
+  await store.saveVideo({ id: ID, segments: [seg('a', 1, 2)] });
+  assert.equal(await store.createFolder('   '), null);
+  const f = await store.createFolder('  Physics   101 ');
+  assert.equal(f.name, 'Physics 101');
+  await store.moveToFolder(ID, f.id);
+  assert.equal((await store.getFolders()).of[ID], f.id);
+  await store.renameFolder(f.id, 'Mechanics');
+  assert.equal((await store.getFolders()).list[0].name, 'Mechanics');
+  await store.moveToFolder(ID, '');
+  assert.equal(ID in (await store.getFolders()).of, false);
+  await store.moveToFolder(ID, f.id);
+  await store.deleteFolder(f.id);
+  const after = await store.getFolders();
+  assert.deepEqual(after, { list: [], of: {} });
+  assert.equal((await store.listVideos()).length, 1);
+});
+
+test('folders: a video keeps its folder through the bin, and loses it when deleted forever', async () => {
+  const store = createStore(memoryArea());
+  await store.saveVideo({ id: ID, segments: [seg('a', 1, 2)] });
+  const f = await store.createFolder('Spanish');
+  await store.moveToFolder(ID, f.id);
+  await store.trashVideo(ID);
+  await store.restoreVideo(ID);
+  assert.equal((await store.getFolders()).of[ID], f.id);
+  await store.trashVideo(ID);
+  await store.emptyTrash();
+  assert.equal(ID in (await store.getFolders()).of, false);
+});
+
+test('folders: sanitize drops broken entries and links to missing folders', () => {
+  const clean = schema.sanitizeFolders({
+    list: [{ id: 'x', name: 'A' }, { id: 'x', name: 'dup' }, { id: 'y', name: '' }, null],
+    of: { [ID]: 'x', 'bad id': 'x', aaaaaaaaaaa: 'missing' },
+  });
+  assert.deepEqual(clean, { list: [{ id: 'x', name: 'A' }], of: { [ID]: 'x' } });
+});
+
+test('folders travel with a backup and join folders of the same name', async () => {
+  const source = createStore(memoryArea());
+  await source.saveVideo({ id: ID, segments: [seg('a', 1, 2)], updatedAt: 5 });
+  const f = await source.createFolder('History');
+  await source.moveToFolder(ID, f.id);
+  const text = JSON.stringify(await source.exportBackup());
+
+  const target = createStore(memoryArea());
+  const mine = await target.createFolder('history');
+  await target.importBackup(text);
+  const folders = await target.getFolders();
+  assert.equal(folders.list.length, 1);
+  assert.equal(folders.of[ID], mine.id);
+});

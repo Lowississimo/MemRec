@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Folders in the library: create, rename and delete folders, move a video with its folder menu or by dragging it onto a folder (with undo). Deleting a folder keeps its videos. Folders are included in backups.
+- MEMREC is described as a study tool for any video (lectures, lessons, languages, music), not only for memorizing: "learned" instead of "memorized", and flags are presented as notes.
 - Shortcuts can be changed on the settings page: one key, or Ctrl, Alt or Shift plus one key. Browser keys and duplicates are refused, YouTube keys get a warning, and the tutorial texts show your own keys.
 - The panel under the video always follows YouTube's own theme (light or dark), also when it is switched while the page is open.
 - Tutorial animations for all six steps, recorded by `tools/demo/record.py` from a local demo page running the real extension.

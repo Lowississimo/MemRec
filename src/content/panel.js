@@ -33,7 +33,7 @@
     button.icon { padding: 2px 7px; border-radius: 12px; }
     button.link { border: 0; background: none; color: var(--accent); padding: 2px 4px; }
     .body { margin-top: 8px; display: grid; gap: 8px; }
-    /* How much of the whole video is memorized: red at 0, yellow halfway, green at 100. */
+    /* How much of the whole video is learned: red at 0, yellow halfway, green at 100. */
     .meter-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--muted);
       font-variant-numeric: tabular-nums; }
     .meter { position: relative; flex: 1; height: 8px; border-radius: 4px; overflow: hidden;
@@ -253,7 +253,7 @@
     const toast = h('div', { class: 'toast', role: 'status' }, toastText, toastAction);
     toast.hidden = true;
 
-    // ----- memorized share of the whole video
+    // ----- learned share of the whole video
     const meterRest = h('span', { class: 'rest' });
     const meter = h('span', { class: 'meter', role: 'meter', 'aria-valuemin': '0', 'aria-valuemax': '100' }, meterRest);
     const meterValue = h('span', { class: 'meter-value' });

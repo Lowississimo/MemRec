@@ -1,15 +1,15 @@
 {
   "extName": {
-    "message": "MEMREC – YouTube memorization map"
+    "message": "MEMREC – YouTube study map"
   },
   "extDescription": {
-    "message": "Mark the parts of a YouTube video you are memorizing in green, orange or red, and loop them with a pause to repeat."
+    "message": "Study YouTube videos part by part: mark parts, colour them by how well you know them, loop them and pin notes with flags."
   },
   "actionTitle": {
     "message": "MEMREC"
   },
   "statusLearned": {
-    "message": "Memorized"
+    "message": "Learned"
   },
   "statusShaky": {
     "message": "Mixing up"
@@ -122,10 +122,10 @@
     "message": "Flags"
   },
   "summaryEmpty": {
-    "message": "Mark the parts you want to memorize"
+    "message": "Mark the parts you want to study"
   },
   "summary": {
-    "message": "$P1$ parts · $P2$% of the video memorized",
+    "message": "$P1$ parts · $P2$% of the video learned",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -136,7 +136,7 @@
     }
   },
   "summaryOne": {
-    "message": "1 part · $P2$% of the video memorized",
+    "message": "1 part · $P2$% of the video learned",
     "placeholders": {
       "p2": {
         "content": "$2"
@@ -144,7 +144,7 @@
     }
   },
   "meterTitle": {
-    "message": "How much of the whole video you have memorized (total length of the green parts)"
+    "message": "How much of the whole video you have learned (total length of the green parts)"
   },
   "expand": {
     "message": "Expand"
@@ -202,7 +202,7 @@
     "message": "MEMREC – how to use"
   },
   "optTagline": {
-    "message": "Your memorization map for YouTube videos."
+    "message": "A study map and notes for YouTube videos: lectures, lessons, languages, music."
   },
   "optHowTo": {
     "message": "How it works"
@@ -211,7 +211,7 @@
     "message": "When you open a YouTube video, the MEMREC panel appears right under it."
   },
   "optStep2": {
-    "message": "Press $P1$ where the part you want to memorize begins, and press $P1$ once more where it ends. The part then shows up in colour on the video's progress bar.",
+    "message": "Press $P1$ where the part you want to study begins, and press $P1$ once more where it ends. The part then shows up in colour on the video's progress bar.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -233,7 +233,7 @@
     }
   },
   "optStep5": {
-    "message": "As you learn it, change the part's colour with $P1$: red means not yet, orange means you're still mixing it up, green means memorized.",
+    "message": "As you learn it, change the part's colour with $P1$: red means not yet, orange means you're still mixing it up, green means learned.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -241,7 +241,7 @@
     }
   },
   "optStep6": {
-    "message": "Is there an important moment in the video? Press $P1$ right there and a small flag appears on the progress bar. In the panel's list of flags you can give it a name such as \"Example 1\" or \"Summary\"; hover over the flag to see its name. Press $P1$ at the same spot again to take the flag away.",
+    "message": "Flags are your notes on the video. Press $P1$ at an important moment and a small flag appears on the progress bar. In the panel's list of flags you can name it, for example \"Definition\", \"Example 1\" or \"Exam topic\"; hover over the flag to read it, and find it again from the popup's search. Press $P1$ at the same spot again to take the flag away.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -258,7 +258,7 @@
     "message": "Settings & backup"
   },
   "popLearned": {
-    "message": "$P1$% memorized",
+    "message": "$P1$% learned",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -288,7 +288,7 @@
     }
   },
   "optLearnedOf": {
-    "message": "$P1$ of $P2$ memorized",
+    "message": "$P1$ of $P2$ learned",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -440,10 +440,10 @@
     "message": "Most recent"
   },
   "libSortLearned": {
-    "message": "Most memorized"
+    "message": "Most learned"
   },
   "libSortLeast": {
-    "message": "Least memorized"
+    "message": "Least learned"
   },
   "libSortTitle": {
     "message": "By name"
@@ -587,6 +587,41 @@
   },
   "optKeyYoutube": {
     "message": "Saved. Note that $P1$ is also a YouTube shortcut; MEMREC takes it over on video pages.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "libAllVideos": {
+    "message": "All videos"
+  },
+  "libUnfiled": {
+    "message": "No folder"
+  },
+  "libNewFolder": {
+    "message": "New folder"
+  },
+  "libFolderName": {
+    "message": "Folder name"
+  },
+  "libFolder": {
+    "message": "Folder"
+  },
+  "libRename": {
+    "message": "Rename"
+  },
+  "libDeleteFolder": {
+    "message": "Delete folder"
+  },
+  "libDeleteFolderNote": {
+    "message": "Only the folder is deleted; its videos stay in the library."
+  },
+  "libFolderEmpty": {
+    "message": "This folder is empty. Drag a video onto it, or pick it in the folder menu under a video."
+  },
+  "libMovedTo": {
+    "message": "Moved: $P1$",
     "placeholders": {
       "p1": {
         "content": "$1"

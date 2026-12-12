@@ -1,21 +1,21 @@
 {
   "extName": {
-    "message": "MEMREC – YouTube ezber haritası"
+    "message": "MEMREC – YouTube çalışma haritası"
   },
   "extDescription": {
-    "message": "YouTube videolarında ezberlediğin kısımları yeşil, turuncu, kırmızı işaretle; arada bekleyen döngüyle tekrar et."
+    "message": "YouTube videolarını parça parça çalış: kısımları işaretle, ne kadar bildiğine göre renklendir, döngüye al, bayrakla not düş."
   },
   "actionTitle": {
     "message": "MEMREC"
   },
   "statusLearned": {
-    "message": "Ezberlendi"
+    "message": "Öğrenildi"
   },
   "statusShaky": {
     "message": "Karıştırıyorum"
   },
   "statusNew": {
-    "message": "Ezberlenmedi"
+    "message": "Henüz değil"
   },
   "showOnBar": {
     "message": "Çubukta göster"
@@ -122,10 +122,10 @@
     "message": "Bayraklar"
   },
   "summaryEmpty": {
-    "message": "Ezberlemek istediğin kısımları işaretle"
+    "message": "Çalışmak istediğin kısımları işaretle"
   },
   "summary": {
-    "message": "$P1$ kısım · videonun %$P2$ kadarı ezberlendi",
+    "message": "$P1$ kısım · videonun %$P2$ kadarı öğrenildi",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -136,7 +136,7 @@
     }
   },
   "summaryOne": {
-    "message": "1 kısım · videonun %$P2$ kadarı ezberlendi",
+    "message": "1 kısım · videonun %$P2$ kadarı öğrenildi",
     "placeholders": {
       "p2": {
         "content": "$2"
@@ -144,7 +144,7 @@
     }
   },
   "meterTitle": {
-    "message": "Videonun tamamının ne kadarını ezberlediniz (yeşil kısımların toplam süresi)"
+    "message": "Videonun tamamının ne kadarını öğrendiniz (yeşil kısımların toplam süresi)"
   },
   "expand": {
     "message": "Genişlet"
@@ -202,7 +202,7 @@
     "message": "MEMREC – nasıl kullanılır"
   },
   "optTagline": {
-    "message": "YouTube videoların için ezber haritan."
+    "message": "YouTube videoları için çalışma haritası ve notlar: dersler, konferanslar, diller, müzik."
   },
   "optHowTo": {
     "message": "Nasıl kullanılır?"
@@ -211,7 +211,7 @@
     "message": "Bir YouTube videosu açtığınızda MEMREC paneli videonuzun hemen altında belirecektir."
   },
   "optStep2": {
-    "message": "Ezberlemek istediğiniz kısmın başladığı yerde $P1$ tuşuna basın, bittiği yerde bir kez daha $P1$ tuşuna basın. Seçtiğiniz kısım videonun ilerleme çubuğunda renkli olarak görünür.",
+    "message": "Çalışmak istediğiniz kısmın başladığı yerde $P1$ tuşuna basın, bittiği yerde bir kez daha $P1$ tuşuna basın. Seçtiğiniz kısım videonun ilerleme çubuğunda renkli olarak görünür.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -233,7 +233,7 @@
     }
   },
   "optStep5": {
-    "message": "Öğrendikçe kısmın rengini $P1$ tuşuyla değiştirebilirsiniz: kırmızı henüz ezberlenmedi, turuncu karıştırıyorum, yeşil ezberlendi demektir.",
+    "message": "Öğrendikçe kısmın rengini $P1$ tuşuyla değiştirebilirsiniz: kırmızı henüz öğrenilmedi, turuncu karıştırıyorum, yeşil öğrenildi demektir.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -241,7 +241,7 @@
     }
   },
   "optStep6": {
-    "message": "Videoda önemli bir an mı var? O anda $P1$ tuşuna basın, ilerleme çubuğunda küçük bir bayrak belirir. Paneldeki bayrak listesinden ona \"Örnek 1\", \"Özet\" gibi bir ad verebilirsiniz; fareyle bayrağın üstüne geldiğinizde adı görünür. Bayrağı kaldırmak için aynı yerde tekrar $P1$ tuşuna basın.",
+    "message": "Bayraklar videodaki notlarınızdır. Önemli bir anda $P1$ tuşuna basın, ilerleme çubuğunda küçük bir bayrak belirir. Paneldeki bayrak listesinden ona \"Tanım\", \"Örnek 1\", \"Sınav konusu\" gibi bir ad verebilirsiniz; fareyle üstüne gelince okunur, açılır penceredeki aramadan da bulunur. Bayrağı kaldırmak için aynı yerde tekrar $P1$ tuşuna basın.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -258,7 +258,7 @@
     "message": "Ayarlar ve yedek"
   },
   "popLearned": {
-    "message": "%$P1$ ezberlendi",
+    "message": "%$P1$ öğrenildi",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -288,7 +288,7 @@
     }
   },
   "optLearnedOf": {
-    "message": "$P2$ içinden $P1$ ezberlendi",
+    "message": "$P2$ içinden $P1$ öğrenildi",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -440,10 +440,10 @@
     "message": "En son çalışılan"
   },
   "libSortLearned": {
-    "message": "En çok ezberlenen"
+    "message": "En çok öğrenilen"
   },
   "libSortLeast": {
-    "message": "En az ezberlenen"
+    "message": "En az öğrenilen"
   },
   "libSortTitle": {
     "message": "Ada göre"
@@ -587,6 +587,41 @@
   },
   "optKeyYoutube": {
     "message": "Kaydedildi. $P1$ aynı zamanda bir YouTube kısayolu; video sayfalarında MEMREC onu devralır.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "libAllVideos": {
+    "message": "Tüm videolar"
+  },
+  "libUnfiled": {
+    "message": "Klasörsüz"
+  },
+  "libNewFolder": {
+    "message": "Yeni klasör"
+  },
+  "libFolderName": {
+    "message": "Klasör adı"
+  },
+  "libFolder": {
+    "message": "Klasör"
+  },
+  "libRename": {
+    "message": "Yeniden adlandır"
+  },
+  "libDeleteFolder": {
+    "message": "Klasörü sil"
+  },
+  "libDeleteFolderNote": {
+    "message": "Yalnızca klasör silinir; içindeki videolar kütüphanede kalır."
+  },
+  "libFolderEmpty": {
+    "message": "Bu klasör boş. Bir videoyu üstüne sürükleyin ya da videonun altındaki klasör menüsünden seçin."
+  },
+  "libMovedTo": {
+    "message": "Taşındı: $P1$",
     "placeholders": {
       "p1": {
         "content": "$1"

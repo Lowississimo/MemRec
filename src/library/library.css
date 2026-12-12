@@ -1,5 +1,5 @@
 /* Every video the user has worked on, as a grid of thumbnails. Same colours
-   as the popup: green = memorized, amber = shaky, red = not yet. */
+   as the popup: green = learned, amber = shaky, red = not yet. */
 :root {
   --bg: #eef0f3;
   --bg-glow: #ffffff;
@@ -155,7 +155,7 @@ main {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
-/* The memorization map along the bottom of the thumbnail, like the bar on YouTube. */
+/* The study map along the bottom of the thumbnail, like the bar on YouTube. */
 .map {
   position: absolute;
   left: 0;
@@ -370,4 +370,138 @@ button.danger.confirm {
   display: flex;
   gap: 8px;
   margin-top: 10px;
+}
+
+/* ----- folders: a bar of chips; drop a card on one to move it there */
+.folders {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 260px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: inherit;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s, transform 0.12s;
+}
+.chip:hover {
+  border-color: var(--green);
+}
+.chip.active {
+  border-color: var(--green);
+  background: color-mix(in srgb, var(--green) 14%, var(--card));
+}
+.chip-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.chip .count {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.chip.add {
+  border-style: dashed;
+  color: var(--muted);
+}
+.chip.add:hover {
+  color: var(--green);
+}
+/* While a card is dragged, the chips that take it light up. */
+body.dragging .chip:not(:first-child):not(.add) {
+  border-style: dashed;
+  border-color: var(--green);
+}
+.chip.over {
+  background: color-mix(in srgb, var(--green) 28%, var(--card));
+  transform: scale(1.06);
+}
+.ficon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.folder-name {
+  font: inherit;
+  font-size: 14px;
+  color: inherit;
+  background: var(--card);
+  border: 1px solid var(--green);
+  border-radius: 999px;
+  padding: 5px 12px;
+  width: 200px;
+  outline: none;
+}
+.folder-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.folder-head h2 {
+  margin: 0 8px 0 0;
+  font-size: 20px;
+  font-weight: 800;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.folder-head .folder-name {
+  font-size: 18px;
+  font-weight: 700;
+  border-radius: 6px;
+  margin-right: 8px;
+}
+.folder-head button {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: inherit;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.folder-head button:not(.danger):hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+.folder-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 10px;
+  color: var(--muted);
+}
+.folder-pick select {
+  font: inherit;
+  font-size: 13px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 2px 6px;
+  max-width: 220px;
+  cursor: pointer;
+}
+.folder-pick select:hover,
+.folder-pick select:focus {
+  border-color: var(--green);
+  outline: none;
 }

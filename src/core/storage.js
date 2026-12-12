@@ -99,14 +99,78 @@
       return saved;
     }
 
+    async function forgetFolders(videoIds) {
+      const folders = await getFolders();
+      const of = { ...folders.of };
+      let changed = false;
+      for (const id of videoIds) {
+        if (id in of) {
+          delete of[id];
+          changed = true;
+        }
+      }
+      if (changed) await writeFolders({ ...folders, of });
+    }
+
     async function deleteForever(id) {
       await area.remove(schema.trashKey(id));
+      await forgetFolders([id]);
     }
 
     async function emptyTrash() {
       const all = await area.get(null);
       const keys = Object.keys(all).filter(schema.isTrashKey);
       if (keys.length) await area.remove(keys);
+      await forgetFolders(keys.map((k) => k.slice(schema.TRASH_PREFIX.length)));
+    }
+
+    // ----- folders (one level; a video is in at most one folder)
+
+    async function getFolders() {
+      const res = await area.get('folders');
+      return schema.sanitizeFolders(res.folders);
+    }
+
+    async function writeFolders(folders) {
+      const clean = schema.sanitizeFolders(folders);
+      await area.set({ folders: clean });
+      return clean;
+    }
+
+    function newId() {
+      return 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    }
+
+    /** Creates a folder and returns it; null when the name is empty. */
+    async function createFolder(name) {
+      const clean = schema.sanitizeFolderName(name);
+      if (!clean) return null;
+      const folders = await getFolders();
+      const folder = { id: newId(), name: clean };
+      await writeFolders({ ...folders, list: [...folders.list, folder] });
+      return folder;
+    }
+
+    async function renameFolder(id, name) {
+      const clean = schema.sanitizeFolderName(name);
+      if (!clean) return null;
+      const folders = await getFolders();
+      return writeFolders({ ...folders, list: folders.list.map((f) => (f.id === id ? { ...f, name: clean } : f)) });
+    }
+
+    /** Deletes the folder only: its videos stay, without a folder. */
+    async function deleteFolder(id) {
+      const folders = await getFolders();
+      return writeFolders({ ...folders, list: folders.list.filter((f) => f.id !== id) });
+    }
+
+    /** Puts a video in a folder; '' or null takes it out of its folder. */
+    async function moveToFolder(videoId, folderId) {
+      const folders = await getFolders();
+      const of = { ...folders.of };
+      if (folderId) of[videoId] = folderId;
+      else delete of[videoId];
+      return writeFolders({ ...folders, of });
     }
 
     async function listVideos() {
@@ -119,8 +183,33 @@
     }
 
     async function exportBackup(now = Date.now()) {
-      const [videos, settings] = await Promise.all([listVideos(), getSettings()]);
-      return schema.buildBackup(videos, settings, now);
+      const [videos, settings, folders] = await Promise.all([listVideos(), getSettings(), getFolders()]);
+      return schema.buildBackup(videos, settings, now, folders);
+    }
+
+    /**
+     * Adds a backup's folders: one with the same name as an existing folder
+     * is joined to it. Videos already in a folder here stay where they are.
+     * Returns the new folders value, or null when nothing changes.
+     */
+    function mergeFolders(current, incoming) {
+      if (!incoming.list.length) return null;
+      const list = [...current.list];
+      const of = { ...current.of };
+      const target = {};
+      for (const f of incoming.list) {
+        const same = list.find((x) => x.name.toLocaleLowerCase() === f.name.toLocaleLowerCase());
+        if (same) target[f.id] = same.id;
+        else {
+          const id = list.some((x) => x.id === f.id) ? newId() : f.id;
+          list.push({ id, name: f.name });
+          target[f.id] = id;
+        }
+      }
+      for (const [videoId, folderId] of Object.entries(incoming.of)) {
+        if (!(videoId in of) && target[folderId]) of[videoId] = target[folderId];
+      }
+      return schema.sanitizeFolders({ list, of });
     }
 
     /** Imports a backup file's text. Settings are kept unless importSettings is true. */
@@ -132,6 +221,8 @@
       const items = {};
       for (const v of plan.writes) items[schema.videoKey(v.id)] = v;
       if (options.importSettings) items.settings = parsed.settings;
+      const folders = mergeFolders(await getFolders(), parsed.folders);
+      if (folders) items.folders = folders;
       if (Object.keys(items).length > 0) await area.set(items);
       return { added: plan.added, updated: plan.updated, skipped: plan.skipped };
     }
@@ -148,6 +239,11 @@
       deleteForever,
       emptyTrash,
       listVideos,
+      getFolders,
+      createFolder,
+      renameFolder,
+      deleteFolder,
+      moveToFolder,
       exportBackup,
       importBackup,
     };

@@ -2,15 +2,17 @@
 
 [![CI](https://github.com/Lowississimo/MemRec/actions/workflows/ci.yml/badge.svg)](https://github.com/Lowississimo/MemRec/actions/workflows/ci.yml)
 
-A Chrome extension for memorizing and studying YouTube videos. Mark parts of a video, colour them by how well you know them, loop them, and tag the moments you want to find again.
+A Chrome extension for studying YouTube videos: lectures, lessons, language practice, music. Mark the parts of a video, colour them by how well you know them, loop them, and pin notes on the moments you want to find again.
+
+A playlist only tells you which videos you watched. MEMREC works inside a video: it shows which parts you already know, which ones still need work, and where your notes are.
 
 ## Features
 
-- **Coloured progress bar:** green = memorized, orange = mixing up, red = not yet.
+- **Coloured progress bar:** green = learned, orange = mixing up, red = not yet.
 - **Loop with a pause** after each pass, to repeat out loud. **Chain** mode plays all parts in a row, skipping the gaps.
 - **Layers:** a new part sits on top of older ones without cutting them.
-- **Flags and labels** on important moments, searchable from the popup.
-- **Library page:** every studied video as a thumbnail grid.
+- **Flags as notes:** pin a named note on any moment ("Definition", "Exam topic"…) and search them all from the popup.
+- **Library page:** every studied video as a thumbnail grid, sorted into **folders** (one per course, language or topic; drag a video onto a folder to move it).
 - **Undo** with Ctrl + Z.
 - **Private:** everything stays in your browser ([PRIVACY.md](PRIVACY.md)). English and Turkish.
 

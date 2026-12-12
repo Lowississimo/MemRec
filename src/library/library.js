@@ -1,6 +1,6 @@
 /*
- * MEMREC — library page: every video the user has memorized or studied,
- * as a grid of YouTube thumbnails with the memorization map, the share
+ * MEMREC — library page: every video the user has studied,
+ * as a grid of YouTube thumbnails with the study map, the share
  * learned, and the flags / part labels as clickable tags.
  */
 (function () {
@@ -18,7 +18,12 @@
   const TAGS_SHOWN = 6;
   let videos = [];
   let trash = [];
+  let folders = { list: [], of: {} };
   let binOpen = location.hash === '#bin';
+  // Which videos are shown: 'all', 'none' (not in a folder) or a folder id.
+  let view = location.hash.startsWith('#folder=') ? decodeURIComponent(location.hash.slice(8)) : 'all';
+  let naming = null; // 'new' or a folder id while its name is being typed
+  const DRAG_TYPE = 'application/x-memrec-video';
 
   function el(tag, className, text) {
     const e = document.createElement(tag);
@@ -74,7 +79,7 @@
       span.style.width = p.width + '%';
       map.append(span);
     }
-    // A video with only flags is a study / research video: no "0% memorized" on it.
+    // A video with only flags is a study / research video: no "0% learned" on it.
     thumb.append(img, trashButton(video));
     if (st.count > 0) thumb.append(badge);
     if (video.duration) thumb.append(el('span', 'duration', S.formatTime(video.duration, { tenths: false })));
@@ -100,11 +105,169 @@
       body.append(box);
     }
 
+    if (folders.list.length) body.append(folderPicker(video));
+
     const article = el('article', 'card');
     article.append(thumb, body);
     const li = el('li');
     li.append(article);
+    // Drag a card onto a folder in the bar to move it there.
+    li.addEventListener('dragstart', (e) => {
+      e.dataTransfer.setData(DRAG_TYPE, video.id);
+      e.dataTransfer.effectAllowed = 'move';
+      document.body.classList.add('dragging');
+    });
+    li.addEventListener('dragend', () => document.body.classList.remove('dragging'));
     return li;
+  }
+
+  function folderName(id) {
+    const f = folders.list.find((x) => x.id === id);
+    return f ? f.name : '';
+  }
+
+  /** A small menu under the card: which folder the video is in. */
+  function folderPicker(video) {
+    const label = el('label', 'folder-pick');
+    label.append(folderIcon());
+    const select = el('select');
+    select.setAttribute('aria-label', t('libFolder'));
+    const none = el('option', null, t('libUnfiled'));
+    none.value = '';
+    select.append(none, ...folders.list.map((f) => Object.assign(el('option', null, f.name), { value: f.id })));
+    select.value = folders.of[video.id] || '';
+    select.addEventListener('change', () => move(video, select.value));
+    label.append(select);
+    return label;
+  }
+
+  /** Moves a video and offers Undo. */
+  async function move(video, folderId) {
+    const before = folders.of[video.id] || '';
+    if (before === folderId) return;
+    await store.moveToFolder(video.id, folderId);
+    const where = folderId ? folderName(folderId) : t('libUnfiled');
+    showUndo(t('libMovedTo', [where]), () => store.moveToFolder(video.id, before));
+  }
+
+  function folderIcon() {
+    const icon = svg('svg', { viewBox: '0 0 24 24', width: '15', height: '15', 'aria-hidden': 'true', class: 'ficon' });
+    icon.append(svg('path', { d: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z' }));
+    return icon;
+  }
+
+  function countIn(id) {
+    if (id === 'all') return videos.length;
+    if (id === 'none') return videos.filter((v) => !folders.of[v.id]).length;
+    return videos.filter((v) => folders.of[v.id] === id).length;
+  }
+
+  function setView(next) {
+    view = next;
+    naming = null;
+    history.replaceState(null, '', view === 'all' ? location.pathname : '#folder=' + encodeURIComponent(view));
+    show();
+  }
+
+  /** A text box for a folder name: Enter saves, Esc or leaving it cancels. */
+  function nameInput(value, save) {
+    const input = el('input', 'folder-name');
+    input.type = 'text';
+    input.maxLength = schema.FOLDER_NAME_MAX;
+    input.value = value;
+    input.placeholder = t('libFolderName');
+    input.setAttribute('aria-label', t('libFolderName'));
+    let done = false;
+    const finish = async (ok) => {
+      if (done) return;
+      done = true;
+      naming = null;
+      if (ok && input.value.trim()) await save(input.value);
+      show();
+    };
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') finish(true);
+      else if (e.key === 'Escape') finish(false);
+    });
+    input.addEventListener('blur', () => finish(true));
+    setTimeout(() => {
+      input.focus();
+      input.select();
+    });
+    return input;
+  }
+
+  /** One chip in the folder bar; real folders and "No folder" accept dropped cards. */
+  function chip(id, name) {
+    const btn = el('button', 'chip' + (view === id ? ' active' : ''));
+    btn.type = 'button';
+    if (id !== 'all' && id !== 'none') btn.append(folderIcon());
+    btn.append(el('span', 'chip-name', name), el('span', 'count', String(countIn(id))));
+    btn.addEventListener('click', () => setView(id));
+    if (id !== 'all') {
+      btn.addEventListener('dragover', (e) => {
+        if (!e.dataTransfer.types.includes(DRAG_TYPE)) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        btn.classList.add('over');
+      });
+      btn.addEventListener('dragleave', () => btn.classList.remove('over'));
+      btn.addEventListener('drop', (e) => {
+        e.preventDefault();
+        btn.classList.remove('over');
+        const video = videos.find((v) => v.id === e.dataTransfer.getData(DRAG_TYPE));
+        if (video) move(video, id === 'none' ? '' : id);
+      });
+    }
+    return btn;
+  }
+
+  function showFolders() {
+    const bar = $('folders');
+    bar.hidden = binOpen || videos.length === 0;
+    if (bar.hidden) return;
+    const items = [chip('all', t('libAllVideos'))];
+    for (const f of folders.list) items.push(chip(f.id, f.name));
+    if (folders.list.length) items.push(chip('none', t('libUnfiled')));
+    if (naming === 'new') {
+      items.push(nameInput('', async (name) => {
+        const f = await store.createFolder(name);
+        if (!f) return;
+        folders = await store.getFolders(); // so the new folder can be opened right away
+        view = f.id;
+        history.replaceState(null, '', '#folder=' + encodeURIComponent(view));
+      }));
+    } else {
+      const add = el('button', 'chip add', '+ ' + t('libNewFolder'));
+      add.type = 'button';
+      add.addEventListener('click', () => {
+        naming = 'new';
+        show();
+      });
+      items.push(add);
+    }
+    bar.replaceChildren(...items);
+
+    // Name, Rename and Delete for the open folder.
+    const head = $('folder-head');
+    const folder = folders.list.find((f) => f.id === view);
+    head.hidden = !folder;
+    if (!folder) return;
+    const rename = el('button', null, t('libRename'));
+    rename.type = 'button';
+    rename.addEventListener('click', () => {
+      naming = folder.id;
+      show();
+    });
+    const del = confirmButton('danger', t('libDeleteFolder'), async () => {
+      view = 'all';
+      history.replaceState(null, '', location.pathname);
+      await store.deleteFolder(folder.id);
+    });
+    del.title = t('libDeleteFolderNote');
+    const title =
+      naming === folder.id ? nameInput(folder.name, (name) => store.renameFolder(folder.id, name)) : el('h2', null, folder.name);
+    head.replaceChildren(title, rename, del);
   }
 
   const SVG = 'http://www.w3.org/2000/svg';
@@ -229,6 +392,10 @@
   }
 
   function show() {
+    if (view !== 'all' && view !== 'none' && !folders.list.some((f) => f.id === view)) view = 'all';
+    if (view === 'none' && !folders.list.length) view = 'all';
+    showFolders();
+    $('folder-empty').hidden = true;
     $('bin-toggle').textContent = binOpen ? t('libBinBack') : t('libBin') + (trash.length ? ' (' + trash.length + ')' : '');
     $('bin-toggle').classList.toggle('open', binOpen);
     $('search-tools').hidden = binOpen || videos.length === 0;
@@ -244,20 +411,30 @@
     }
     $('total').textContent = videos.length ? i18n.tn('optVideosCount', videos.length) : '';
     const terms = fold($('filter').value).split(/\s+/).filter(Boolean);
-    const list = videos.filter((v) => matches(v, terms));
+    const inView = videos.filter((v) =>
+      view === 'all' ? true : view === 'none' ? !folders.of[v.id] : folders.of[v.id] === view
+    );
+    const list = inView.filter((v) => matches(v, terms));
     const sort = $('sort').value;
     if (sort === 'learned') list.sort((a, b) => share(b) - share(a));
     else if (sort === 'least') list.sort((a, b) => share(a) - share(b));
     else if (sort === 'title') list.sort((a, b) => (a.title || a.id).localeCompare(b.title || b.id, i18n.language || undefined));
     $('grid').replaceChildren(...list.map(card));
     $('empty').hidden = videos.length > 0;
-    $('none').hidden = videos.length === 0 || list.length > 0;
+    $('folder-empty').hidden = videos.length === 0 || inView.length > 0;
+    $('none').hidden = videos.length === 0 || inView.length === 0 || list.length > 0;
   }
 
   async function render() {
-    const [list, bin, settings] = await Promise.all([store.listVideos(), store.listTrash(), store.getSettings()]);
+    const [list, bin, settings, f] = await Promise.all([
+      store.listVideos(),
+      store.listTrash(),
+      store.getSettings(),
+      store.getFolders(),
+    ]);
     videos = list;
     trash = bin;
+    folders = f;
     await i18n.load(settings.language);
     document.documentElement.lang = settings.language;
     i18n.apply(document);
@@ -269,6 +446,7 @@
   $('filter').addEventListener('input', show);
   $('bin-toggle').addEventListener('click', () => {
     binOpen = !binOpen;
+    view = 'all';
     history.replaceState(null, '', binOpen ? '#bin' : location.pathname);
     show();
   });
@@ -277,7 +455,8 @@
   );
   $('sort').addEventListener('change', show);
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local') render();
+    // Don't redraw under a folder name being typed; it redraws when it closes.
+    if (area === 'local' && !naming) render();
   });
   render();
 })();

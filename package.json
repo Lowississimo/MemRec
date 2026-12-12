@@ -2,7 +2,7 @@
   "name": "memrec",
   "version": "0.1.0",
   "private": true,
-  "description": "Chrome extension: a memorization map for YouTube videos.",
+  "description": "Chrome extension: a study map and notes for YouTube videos.",
   "license": "MIT",
   "engines": {
     "node": ">=20"
