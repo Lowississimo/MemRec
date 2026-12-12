@@ -189,7 +189,11 @@
     const out = [];
     for (let i = 1; i < edges.length; i++) {
       const top = at(segments, (edges[i - 1] + edges[i]) / 2);
-      if (top) out.push({ start: edges[i - 1], end: edges[i], status: top.status });
+      if (!top) continue;
+      const last = out[out.length - 1];
+      // Pieces of the same part that touch are one visible stretch.
+      if (last && last.id === top.id && last.end === edges[i - 1]) last.end = edges[i];
+      else out.push({ id: top.id, start: edges[i - 1], end: edges[i], status: top.status });
     }
     return out;
   }
