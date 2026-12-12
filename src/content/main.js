@@ -17,12 +17,10 @@
   const SCAN_MS = 500;
   const SAVE_DELAY_MS = 400;
 
-  // Physical keys (KeyboardEvent.code), so they sit in the same place on every
-  // layout (on Turkish Q the cycle key is "). R marks the start, the next R
-  // the end. J is YouTube's "back 10 s": it is only taken over when there is
-  // a part to loop (or a loop to stop), otherwise YouTube still gets it.
-  // B puts a flag on an important moment (YouTube has no B shortcut).
-  const KEY_CODES = { mark: 'KeyR', cycle: 'Backquote', loop: 'KeyJ', flag: 'KeyB' };
+  // Keyboard shortcuts live in settings.keys (see core/keys.js): physical keys,
+  // one key or one modifier plus a key. Defaults: R marks, E loops, Shift + E
+  // chains, G changes the colour, B puts a flag; none is a YouTube shortcut.
+  const KEYS = M.keys;
 
   // Magnet, in pixels of the progress bar (same feel on short and long videos).
   const SNAP_PX = 8; // pull towards an edge from this close
@@ -49,7 +47,7 @@
     scrubTarget: null,
     eatClicksUntil: 0, // after an edge drag, the trailing mouseup/click must not seek
     off: false, // MEMREC switched off in the popup
-    chain: null, // { ids, step, passes, nextPause } while a chain loop runs
+    chain: null, // { ids, rounds, done, nextPause } while a chain loop runs or waits to be replayed
   };
 
   // When the extension is reloaded or updated, this copy of the script keeps
@@ -170,7 +168,7 @@
   }
 
   function renderLayer() {
-    const active = app.chain ? chainParts().slice(0, app.chain.step).map((s) => s.id) : looper.segmentId;
+    const active = app.chain ? chainParts().map((s) => s.id) : looper.segmentId;
     layer.render(drawnSegments(), duration(), active, app.drag);
     layer.setFlags(flags(), duration());
   }
@@ -229,7 +227,10 @@
     if (app.chain) {
       const chained = chainSegment();
       if (chained) looper.updateSegment(chained);
-      else looper.stop();
+      else {
+        app.chain = null;
+        looper.stop();
+      }
     } else {
       const active = looper.segmentId && S.find(list, looper.segmentId);
       if (looper.segmentId && !active) looper.stop();
@@ -276,7 +277,7 @@
     looper.stop();
     layer.detach();
     if (countdown) countdown.detach();
-    document.removeEventListener('keydown', onKeyDown, true);
+    if (M.onKey === onKeyDown) M.onKey = null;
     for (const type of POINTER_TYPES) window.removeEventListener(type, onBarPointer, true);
     if (panel && !app.off) panel.fatal(reloadMsg);
   }
@@ -300,7 +301,7 @@
     app.settings = schema.sanitizeSettings({ ...app.settings, ...patch });
     render();
     const seg = app.chain ? chainSegment() : looper.segmentId && S.find(segments(), looper.segmentId);
-    if (seg) looper.setPause(M.looper.pauseMs(seg, app.settings));
+    if (seg) looper.setPause(pauseFor(seg));
     try {
       app.settings = await store.saveSettings(patch);
     } catch (err) {
@@ -407,8 +408,11 @@
       stopLoop();
       return true;
     }
-    const seg = S.at(segments(), currentTime());
-    if (!seg) return false;
+    const seg = S.nearest(segments(), currentTime());
+    if (!seg) {
+      panel.toast(t('toastNoSegmentHere'));
+      return true;
+    }
     startLoop(seg);
     return true;
   }
@@ -421,29 +425,49 @@
 
   // ---------------------------------------------------------------- chain loop
   //
-  // Shift + J (or the Chain button): the part under the playhead, then it and
-  // the next one, then three … up to the last part. Each step is repeated
-  // settings.chainRepeats times. The looper only sees one stretched segment.
+  // Shift + E (or the Chain button): every part of the video, one after the
+  // other, from the first. When a part ends the video jumps straight to the
+  // next one (no pause, no loop in between). After the last part one round is
+  // over: the usual pause, then back to the first part. After
+  // settings.chainRepeats rounds the chain stops. The looper only sees one
+  // stretch, first start to last end; tick() skips the gaps.
 
   const CHAIN_ID = 'memrec-chain';
 
+  /** The parts in the chain, in playing order. */
   function chainParts() {
     const c = app.chain;
-    return c ? c.ids.map((id) => S.find(segments(), id)).filter(Boolean) : [];
+    if (!c) return [];
+    return c.ids
+      .map((id) => S.find(segments(), id))
+      .filter(Boolean)
+      .sort((a, b) => a.start - b.start);
   }
 
-  /** The stretch played at the current step: first part's start to the step's last part's end. */
   function chainSegment() {
-    const upto = chainParts().slice(0, app.chain ? app.chain.step : 0);
-    if (upto.length === 0) return null;
-    return { id: CHAIN_ID, start: upto[0].start, end: Math.max(...upto.map((s) => s.end)) };
+    const parts = chainParts();
+    if (parts.length === 0) return null;
+    return { id: CHAIN_ID, start: parts[0].start, end: Math.max(...parts.map((s) => s.end)) };
+  }
+
+  /** Pause after a round: based on what was heard, not on the gaps. */
+  function pauseFor(seg) {
+    if (seg && seg.id === CHAIN_ID) return M.looper.pauseMs({ start: 0, end: S.heardLength(chainParts()) }, app.settings);
+    return M.looper.pauseMs(seg, app.settings);
+  }
+
+  /** While a chain plays: jump over the gap after a part to the next part. */
+  function skipChainGap() {
+    if (!app.chain || looper.state !== 'playing' || !app.video || app.video.paused || app.video.seeking) return;
+    const to = S.gapJump(chainParts(), currentTime());
+    if (to != null) app.video.currentTime = to;
   }
 
   function chainInfo() {
     const c = app.chain;
     if (!c) return null;
-    const repeats = app.settings.chainRepeats;
-    return { step: Math.min(c.step, c.ids.length), total: c.ids.length, pass: Math.min(c.passes + 1, repeats), repeats };
+    const rounds = app.settings.chainRepeats;
+    return { total: chainParts().length, round: Math.min(c.rounds + 1, rounds), rounds, done: !!c.done };
   }
 
   function startChain() {
@@ -452,12 +476,10 @@
       panel.toast(t('toastNoSegmentHere'));
       return;
     }
-    const here = S.at(list, currentTime());
-    const from = here ? list.indexOf(here) : 0;
     if (looper.state !== 'idle') looper.stop();
-    app.chain = { ids: list.slice(from).map((s) => s.id), step: 1, passes: 0, nextPause: null };
+    app.chain = { ids: list.map((s) => s.id), rounds: 0, done: false, nextPause: null };
     const seg = chainSegment();
-    looper.start(seg, M.looper.pauseMs(seg, app.settings), now());
+    looper.start(seg, pauseFor(seg), now());
   }
 
   function toggleChain() {
@@ -465,35 +487,48 @@
     else startChain();
   }
 
-  /** One pass of the chain is over: count it, grow the chain, or finish. */
+  /** A round is over (the last part ended): count it, or finish the chain. */
   function chainPass() {
     const c = app.chain;
-    // Every part heard in this pass counts as played.
+    // Every part heard in this round counts as played.
     let list = segments();
-    for (const s of chainParts().slice(0, c.step)) list = S.addPlay(list, s.id);
+    for (const s of chainParts()) list = S.addPlay(list, s.id);
     commit(list, { history: false });
     if (!app.chain) return; // the parts were deleted meanwhile
-    c.passes += 1;
-    if (c.passes < app.settings.chainRepeats) return;
-    c.passes = 0;
-    if (c.step >= chainParts().length) {
-      app.chain = null;
-      looper.stop();
-      if (app.video) app.video.pause();
-      panel.toast(t('toastChainDone'));
+    c.rounds += 1;
+    if (c.rounds < app.settings.chainRepeats) {
       render();
       return;
     }
-    c.step += 1;
-    const seg = chainSegment();
-    looper.updateSegment(seg);
-    // This pause is still for reciting the stretch just heard; the longer one starts after it.
-    c.nextPause = M.looper.pauseMs(seg, app.settings);
+    // Finished, but still armed: go back into the chain (e.g. to the first
+    // part) and it starts over. Stop / Esc ends it. The video keeps playing
+    // from where it is.
+    c.done = true;
+    c.doneAt = currentTime();
+    looper.stop();
+    panel.toast(t('toastChainDone'));
     render();
   }
 
+  /** A finished chain starts over when the video plays again inside it. */
+  function replayChain() {
+    const c = app.chain;
+    if (!c || !c.done || looper.state !== 'idle' || !app.video || app.video.paused || app.video.seeking) return;
+    const seg = chainSegment();
+    const t = currentTime();
+    // Only after the user went back: right after finishing the playhead is
+    // still at the end of the last part and plays on from there.
+    if (!seg || t < seg.start - 0.5 || t >= seg.end || t > c.doneAt - 1) return;
+    c.done = false;
+    c.rounds = 0;
+    looper.start(seg, pauseFor(seg), now());
+  }
+
   function stopLoop() {
+    const hadChain = !!app.chain;
+    app.chain = null;
     looper.stop();
+    if (hadChain) render();
   }
 
   function removeSegment(id) {
@@ -529,7 +564,7 @@
   // ---------------------------------------------------------------- loop callbacks
 
   function onLoopChange(snap) {
-    if (snap.state === 'idle') app.chain = null;
+    if (snap.state === 'idle' && app.chain && !app.chain.done) app.chain = null;
     if (app.chain && snap.state === 'playing' && app.chain.nextPause != null) {
       const pause = app.chain.nextPause;
       app.chain.nextPause = null;
@@ -659,12 +694,14 @@
 
   function tick() {
     if (dead || app.off || !app.video || !app.record) return;
+    skipChainGap();
+    replayChain();
     const result = looper.tick(now());
     if (result === 'stopped') render();
     const d = duration();
     const time = currentTime();
     layer.setPlayhead(time, d);
-    layer.setPreview(app.armedA, time, d);
+    layer.setPreview(app.armedA, time, d, app.settings.brush);
   }
 
   function onKeyDown(e) {
@@ -675,12 +712,11 @@
       if (undo || redo) {
         stepHistory(undo);
         e.preventDefault();
-        e.stopPropagation();
+        e.stopImmediatePropagation();
         return;
       }
     }
-    if (app.off || !app.videoId || e.ctrlKey || e.metaKey || e.altKey || yt.isTyping(e)) return;
-    let handled = true;
+    if (app.off || !app.videoId || yt.isTyping(e)) return;
     if (app.drag) {
       if (e.code === 'Escape') {
         dragEnd(true);
@@ -689,31 +725,36 @@
       }
       return;
     }
-    switch (e.code) {
-      case KEY_CODES.mark:
-        toggleMark();
-        break;
-      case KEY_CODES.cycle:
-        cycleStatus();
-        break;
-      case KEY_CODES.loop:
-        if (e.shiftKey) toggleChain();
-        else handled = toggleLoop();
-        break;
-      case KEY_CODES.flag:
-        toggleFlag();
-        break;
-      case 'Escape':
-        if (app.armedA != null) cancelMark();
-        else if (looper.state !== 'idle') stopLoop();
-        else handled = false;
-        break;
-      default:
-        handled = false;
+    let handled = true;
+    const plain = !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey;
+    if (e.code === 'Escape' && plain) {
+      if (app.armedA != null) cancelMark();
+      else if (looper.state !== 'idle' || app.chain) stopLoop();
+      else handled = false;
+    } else {
+      switch (KEYS.actionFor(app.settings.keys || KEYS.DEFAULT_KEYS, e)) {
+        case 'mark':
+          toggleMark();
+          break;
+        case 'loop':
+          handled = toggleLoop();
+          break;
+        case 'chain':
+          toggleChain();
+          break;
+        case 'cycle':
+          cycleStatus();
+          break;
+        case 'flag':
+          toggleFlag();
+          break;
+        default:
+          handled = false;
+      }
     }
     if (handled) {
       e.preventDefault();
-      e.stopPropagation();
+      e.stopImmediatePropagation();
     }
   }
 
@@ -957,7 +998,10 @@
     if (!app.record || incoming.updatedAt !== app.record.updatedAt) {
       app.record = incoming;
       if (app.chain) {
-        if (!chainSegment()) looper.stop();
+        if (!chainSegment()) {
+          app.chain = null;
+          looper.stop();
+        }
       } else {
         const active = looper.segmentId && S.find(incoming.segments, looper.segmentId);
         if (looper.segmentId && !active) looper.stop();
@@ -975,7 +1019,7 @@
     await M.i18n.load(app.settings.language);
     buildUi();
     chrome.storage.onChanged.addListener(onStorageChanged);
-    document.addEventListener('keydown', onKeyDown, true);
+    M.onKey = onKeyDown; // called by early.js, ahead of YouTube's listeners
     for (const type of POINTER_TYPES) {
       window.addEventListener(type, onBarPointer, true);
     }

@@ -64,6 +64,35 @@ test('a video with only flags is kept, and flags are cleaned', async () => {
   assert.deepEqual(clean.map((f) => f.id), ['a', 'b']);
 });
 
+test('the recycle bin keeps deleted videos and gives them back', async () => {
+  const area = memoryArea();
+  const store = createStore(area);
+  await store.saveVideo({ id: ID, title: 'Song', duration: 200, updatedAt: 5, segments: [seg('a', 1, 5)] });
+  await store.trashVideo(ID, 1000);
+  assert.equal((await store.listVideos()).length, 0);
+  const bin = await store.listTrash(2000);
+  assert.deepEqual(bin.map((v) => [v.id, v.deletedAt]), [[ID, 1000]]);
+
+  // Marked again after deleting: restoring keeps both.
+  await store.saveVideo({ id: ID, title: 'Song', duration: 200, updatedAt: 9, segments: [seg('b', 10, 20)] });
+  await store.restoreVideo(ID);
+  assert.deepEqual((await store.getVideo(ID)).segments.map((s) => s.id), ['a', 'b']);
+  assert.equal((await store.listTrash(2000)).length, 0);
+});
+
+test('the bin forgets videos after TRASH_DAYS and can be emptied', async () => {
+  const store = createStore(memoryArea());
+  const day = 24 * 60 * 60 * 1000;
+  await store.saveVideo({ id: ID, title: 'Old', duration: 200, updatedAt: 5, segments: [seg('a', 1, 5)] });
+  await store.trashVideo(ID, 0);
+  assert.equal((await store.listTrash((schema.TRASH_DAYS + 1) * day)).length, 0);
+
+  await store.saveVideo({ id: ID, title: 'New', duration: 200, updatedAt: 5, segments: [seg('a', 1, 5)] });
+  await store.trashVideo(ID, 0);
+  await store.emptyTrash();
+  assert.equal((await store.listTrash(day)).length, 0);
+});
+
 test('sanitize drops broken segments but keeps overlapping layers', () => {
   const clean = schema.sanitizeSegments([
     seg('a', 0, 10),

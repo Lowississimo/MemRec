@@ -144,6 +144,43 @@
   }
 
   /**
+   * The part J should loop at time t: the top part under t; else the part
+   * that ended last before t (the one just heard or just marked); else the
+   * first part after t. null only when there are no parts.
+   */
+  function nearest(segments, t) {
+    const here = at(segments, t);
+    if (here) return here;
+    let best = null;
+    for (const s of segments) {
+      if (s.end <= t && (!best || s.end > best.end)) best = s;
+    }
+    if (best) return best;
+    for (const s of segments) {
+      if (s.start > t && (!best || s.start < best.start)) best = s;
+    }
+    return best;
+  }
+
+  /**
+   * Playing several parts in a row (a chain): when the playhead is in the gap
+   * after one part, the time to jump to (the start of the next part); null
+   * while it is inside a part, or before the first / after the last one.
+   * `parts` is in playing order (by start).
+   */
+  function gapJump(parts, t) {
+    if (parts.length < 2 || t < parts[0].start) return null;
+    if (parts.some((s) => t >= s.start && t < s.end)) return null;
+    const next = parts.find((s) => s.start > t);
+    return next ? next.start : null;
+  }
+
+  /** Seconds actually heard when parts are played in a row (gaps skipped, overlaps once). */
+  function heardLength(parts) {
+    return visible(parts).reduce((sum, p) => sum + (p.end - p.start), 0);
+  }
+
+  /**
    * What shows on the bar: the timeline cut at every edge, each piece taking
    * the status of the top part over it. [{ start, end, status }]
    */
@@ -230,6 +267,9 @@
     remove,
     find,
     at,
+    nearest,
+    gapJump,
+    heardLength,
     layerOrder,
     visible,
     stats,

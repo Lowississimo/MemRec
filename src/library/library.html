@@ -16,6 +16,8 @@
         <p class="muted" id="total"></p>
       </div>
       <div class="tools">
+        <button id="bin-toggle" class="bin-toggle" type="button"></button>
+        <span id="search-tools" class="tools">
         <input id="filter" type="search" autocomplete="off" spellcheck="false" data-i18n-placeholder="libFilter" />
         <select id="sort" aria-label="Sort">
           <option value="recent" data-i18n="libSortRecent"></option>
@@ -23,10 +25,16 @@
           <option value="least" data-i18n="libSortLeast"></option>
           <option value="title" data-i18n="libSortTitle"></option>
         </select>
+        </span>
       </div>
     </header>
 
     <main>
+      <div id="bin-head" class="bin-head" hidden>
+        <p class="muted" data-i18n="libBinNote"></p>
+        <button id="empty-bin" class="danger" type="button" data-i18n="libEmptyBin"></button>
+      </div>
+      <p class="muted empty" id="bin-empty" data-i18n="libBinEmpty" hidden></p>
       <p class="muted empty" id="empty" data-i18n="optEmpty" hidden></p>
       <p class="muted empty" id="none" data-i18n="searchNone" hidden></p>
       <ul id="grid" class="grid"></ul>
@@ -37,6 +45,7 @@
     </main>
 
     <script src="../core/segments.js"></script>
+    <script src="../core/keys.js"></script>
     <script src="../core/schema.js"></script>
     <script src="../core/storage.js"></script>
     <script src="../core/search.js"></script>

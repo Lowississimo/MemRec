@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Shortcuts can be changed on the settings page: one key, or Ctrl, Alt or Shift plus one key. Browser keys and duplicates are refused, YouTube keys get a warning, and the tutorial texts show your own keys.
+- The panel under the video always follows YouTube's own theme (light or dark), also when it is switched while the page is open.
+- Tutorial animations for all six steps, recorded by `tools/demo/record.py` from a local demo page running the real extension.
+- Fix: the part being marked (after the first R) was white and could not be seen over YouTube's played bar; it is now striped in the colour it will be saved with.
+- When a chain finishes the video keeps playing; the chain stays ready, so going back to its start runs it again. Stop or Esc ends it.
+- Chain loop (Shift + E) is now a queue: every part plays in a row, jumping over the gaps; after the last part the video waits and starts the next round. The number of rounds can be set in the panel (default 1).
+- The pause after each pass is 5 seconds by default.
+- New keys that YouTube does not use: E loops (Shift + E chains), G changes the colour (were J and `). R and B stay. YouTube's J ("back 10 s") works again.
+- E loops the part you just marked or heard even when the playhead is past it. MEMREC's keys are now handled before YouTube's.
+- Recycle bin: deleted videos wait in the bin for 30 days and can be restored from the library page.
 - Fix: typing a label in the panel no longer triggers YouTube shortcuts (Space paused the video).
 - Fix: new parts behind the playhead were hidden under YouTube's played bar until the page was reloaded.
 - Parts can overlap: a new part goes on top as a layer and no longer cuts or merges the part underneath.

@@ -44,10 +44,15 @@
         <h2 data-i18n="shortcutsTitle"></h2>
         <table class="keys">
           <thead>
-            <tr><th data-i18n="optKeyColumn"></th><th data-i18n="optActionColumn"></th></tr>
+            <tr><th data-i18n="optKeyColumn"></th><th data-i18n="optActionColumn"></th><th></th></tr>
           </thead>
           <tbody id="keys"></tbody>
         </table>
+        <p class="keys-note" id="keys-note" role="status" hidden></p>
+        <p class="muted keys-foot">
+          <span data-i18n="optKeysHelp"></span>
+          <button id="keys-reset" type="button" class="link" data-i18n="optKeysReset"></button>
+        </p>
       </section>
 
       <section class="card">
@@ -77,6 +82,7 @@
           <label for="chain-repeats" data-i18n="optChainRepeats"></label>
           <input id="chain-repeats" type="number" min="1" max="20" step="1" />
         </div>
+        <p class="muted" data-i18n="optChainHelp"></p>
         <div class="field">
           <label><input id="show-layer" type="checkbox" /> <span data-i18n="showOnBar"></span></label>
         </div>
@@ -99,6 +105,7 @@
     </main>
 
     <script src="../core/segments.js"></script>
+    <script src="../core/keys.js"></script>
     <script src="../core/schema.js"></script>
     <script src="../core/storage.js"></script>
     <script src="../core/i18n.js"></script>

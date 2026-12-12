@@ -78,7 +78,7 @@
         }, 4000);
         return;
       }
-      await store.deleteVideo(video.id);
+      await store.trashVideo(video.id);
     });
     actions.append(del);
 
@@ -168,44 +168,144 @@
 
   /**
    * The shortcuts table. Keys are physical positions (KeyboardEvent.code), so
-   * the label comes from the user's layout: KeyR and KeyJ are R and J
-   * everywhere, Backquote is " on Turkish Q.
+   * the label comes from the user's layout (on most keyboards simply the
+   * letter itself).
    */
-  async function renderKeys() {
-    let layout = null;
+  // ---------------------------------------------------------------- shortcuts
+
+  const K = M.keys;
+  const ACTION_TEXT = {
+    mark: 'shortcutMark',
+    loop: 'shortcutLoop',
+    chain: 'shortcutChain',
+    cycle: 'shortcutCycle',
+    flag: 'shortcutFlag',
+  };
+  const MODIFIER_KEYS = ['Shift', 'Control', 'Alt', 'Meta', 'AltGraph', 'CapsLock', 'OS'];
+  let layoutMap = null;
+  let keys = { ...K.DEFAULT_KEYS };
+  let recording = null; // the action waiting for its new key
+
+  async function loadLayout() {
     try {
-      if (navigator.keyboard && navigator.keyboard.getLayoutMap) layout = await navigator.keyboard.getLayoutMap();
+      if (navigator.keyboard && navigator.keyboard.getLayoutMap) layoutMap = await navigator.keyboard.getLayoutMap();
     } catch (_) {
       /* fall back to US labels */
     }
-    const key = (code, fallback) => ((layout && layout.get(code)) || fallback).toLocaleUpperCase();
-    const rows = [
-      [[key('KeyR', 'r')], 'shortcutMark'],
-      [[key('Backquote', '`')], 'shortcutCycle'],
-      [[key('KeyJ', 'j')], 'shortcutLoop'],
-      [['Shift', key('KeyJ', 'j')], 'shortcutChain'],
-      [[key('KeyB', 'b')], 'shortcutFlag'],
-      [['Ctrl', key('KeyZ', 'z')], 'shortcutUndo'],
+  }
+
+  const layout = (code) => (layoutMap && layoutMap.get(code)) || '';
+  const keyLabel = (combo) => K.label(combo, layout) || t('optKeyNone');
+
+  function kbdCell(labels) {
+    const td = document.createElement('td');
+    for (const label of labels) {
+      const kbd = document.createElement('kbd');
+      kbd.textContent = label;
+      td.append(kbd);
+    }
+    return td;
+  }
+
+  function row(keyCell, message, extra) {
+    const tr = document.createElement('tr');
+    const what = document.createElement('td');
+    what.textContent = t(message);
+    tr.append(keyCell, what);
+    if (extra) tr.append(extra);
+    else tr.append(document.createElement('td'));
+    return tr;
+  }
+
+  function renderKeys() {
+    const editable = K.ACTIONS.map((action) => {
+      const cell = recording === action ? document.createElement('td') : kbdCell(K.caps(keys[action], layout));
+      if (recording === action) {
+        cell.className = 'recording';
+        cell.textContent = t('optKeyPress');
+      } else if (!keys[action]) {
+        cell.textContent = t('optKeyNone');
+      }
+      const td = document.createElement('td');
+      td.className = 'key-edit';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'link';
+      btn.textContent = t('optKeyChange');
+      btn.addEventListener('click', () => startRecording(action));
+      td.append(btn);
+      return row(cell, ACTION_TEXT[action], td);
+    });
+    const fixed = [
+      [['Ctrl', K.caps('KeyZ', layout)[0]], 'shortcutUndo'],
       [['Esc'], 'shortcutEsc'],
       [[t('optMouseAlt')], 'shortcutAltClick'],
       [[t('optMouseMiddle')], 'shortcutMiddleDrag'],
       [['Shift'], 'shortcutShift'],
-    ];
-    $('keys').replaceChildren(
-      ...rows.map(([keys, message]) => {
-        const tr = document.createElement('tr');
-        const k = document.createElement('td');
-        for (const label of keys) {
-          const kbd = document.createElement('kbd');
-          kbd.textContent = label;
-          k.append(kbd);
-        }
-        const what = document.createElement('td');
-        what.textContent = t(message);
-        tr.append(k, what);
-        return tr;
-      })
-    );
+    ].map(([labels, message]) => row(kbdCell(labels), message));
+    $('keys').replaceChildren(...editable, ...fixed);
+    fillKeyTexts();
+  }
+
+  /** Texts that name a shortcut follow the user's own keys. */
+  function fillKeyTexts() {
+    const texts = {
+      optStep2: [keys.mark],
+      optStep4: [keys.loop, keys.chain],
+      optStep5: [keys.cycle],
+      optStep6: [keys.flag],
+      optChainHelp: [keys.chain, keys.loop],
+    };
+    for (const [message, combos] of Object.entries(texts)) {
+      const el = document.querySelector('[data-i18n="' + message + '"]');
+      if (el) el.textContent = t(message, combos.map(keyLabel));
+    }
+  }
+
+  function note(text, warn) {
+    const el = $('keys-note');
+    el.hidden = !text;
+    el.textContent = text || '';
+    el.classList.toggle('warn', !!warn);
+  }
+
+  function startRecording(action) {
+    recording = action;
+    note('');
+    renderKeys();
+  }
+
+  function stopRecording() {
+    recording = null;
+    renderKeys();
+  }
+
+  async function saveKeys(next) {
+    const settings = await store.saveSettings({ keys: next });
+    keys = settings.keys;
+    renderKeys();
+  }
+
+  function onRecordKey(e) {
+    if (!recording) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (MODIFIER_KEYS.includes(e.key)) return; // wait for the real key
+    const action = recording;
+    if (e.code === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
+      stopRecording();
+      return;
+    }
+    const mods = [e.ctrlKey || e.metaKey, e.altKey, e.shiftKey].filter(Boolean).length;
+    const combo = K.fromEvent(e);
+    if (mods > 1) return note(t('optKeyTwoMods'), true);
+    if (!combo) return note(t('optKeyInvalid'), true);
+    if (K.problem(combo) === 'reserved') return note(t('optKeyReserved', [keyLabel(combo)]), true);
+    const other = K.takenBy(keys, combo, action);
+    if (other) return note(t('optKeyTaken', [keyLabel(combo), t(ACTION_TEXT[other])]), true);
+    recording = null;
+    note(K.isYoutubeKey(combo) ? t('optKeyYoutube', [keyLabel(combo)]) : '');
+    saveKeys({ ...keys, [action]: combo });
   }
 
   async function init() {
@@ -213,7 +313,15 @@
     await M.i18n.load(first.language);
     apply(document);
     loadGifs();
+    await loadLayout();
+    keys = (await store.getSettings()).keys;
     renderKeys();
+    document.addEventListener('keydown', onRecordKey, true);
+    $('keys-reset').addEventListener('click', () => {
+      recording = null;
+      note('');
+      saveKeys({ ...K.DEFAULT_KEYS });
+    });
     document.documentElement.lang = first.language;
     const language = document.getElementById('language');
     language.value = first.language;
@@ -240,7 +348,13 @@
       if (changes.settings) {
         const next = M.schema.sanitizeSettings(changes.settings.newValue);
         if (next.language !== M.i18n.language) location.reload(); // redraw every string
-        else showSettings(next);
+        else {
+          showSettings(next);
+          if (JSON.stringify(next.keys) !== JSON.stringify(keys)) {
+            keys = next.keys;
+            renderKeys();
+          }
+        }
       }
     });
   }

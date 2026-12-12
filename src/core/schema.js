@@ -10,10 +10,11 @@
  * sanitize* functions, so a broken or hand-edited file cannot crash the UI.
  */
 (function (root, factory) {
-  const api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
+  const node = typeof module === 'object' && module.exports;
+  const api = factory(node ? require('./keys.js') : root.MemRec.keys);
+  if (node) module.exports = api;
   else (root.MemRec = root.MemRec || {}).schema = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (K) {
   'use strict';
 
   const APP = 'memrec';
@@ -24,19 +25,32 @@
   const LABEL_MAX = 60; // characters in a part's label
 
   const DEFAULT_SETTINGS = Object.freeze({
-    pauseMode: 'auto', // wait as long as the segment itself
+    pauseMode: 'fixed', // wait pauseSeconds after each pass ('auto': as long as the part)
     pauseMultiplier: 1,
-    pauseSeconds: 3,
+    pauseSeconds: 5,
     brush: 'new', // status used when a segment is saved with the keyboard
     showLayer: true,
     panelCollapsed: false,
-    chainRepeats: 3, // chain loop: passes of each step (1, 1+2, 1+2+3 …)
+    chainRepeats: 1, // chain loop: how many times all parts are played in a row
     enabled: true, // master on/off switch in the popup
     language: 'en', // one of LANGUAGES; English unless the user picks another
+    keys: K.DEFAULT_KEYS, // keyboard shortcuts, see keys.js
   });
 
   /** Languages the user can pick in the popup (folders under _locales). */
   const LANGUAGES = Object.freeze(['en', 'tr']);
+
+  /** Deleted videos wait in the recycle bin under "trash:<id>" for TRASH_DAYS. */
+  const TRASH_PREFIX = 'trash:';
+  const TRASH_DAYS = 30;
+
+  function trashKey(id) {
+    return TRASH_PREFIX + id;
+  }
+
+  function isTrashKey(key) {
+    return typeof key === 'string' && key.startsWith(TRASH_PREFIX);
+  }
 
   function videoKey(id) {
     return VIDEO_PREFIX + id;
@@ -70,6 +84,7 @@
       chainRepeats: Math.round(clampNumber(s.chainRepeats, 1, 20, DEFAULT_SETTINGS.chainRepeats)),
       enabled: typeof s.enabled === 'boolean' ? s.enabled : DEFAULT_SETTINGS.enabled,
       language: LANGUAGES.includes(s.language) ? s.language : DEFAULT_SETTINGS.language,
+      keys: K.sanitizeKeys(s.keys),
     };
   }
 
@@ -214,6 +229,10 @@
     APP,
     SCHEMA_VERSION,
     VIDEO_PREFIX,
+    TRASH_PREFIX,
+    TRASH_DAYS,
+    trashKey,
+    isTrashKey,
     DEFAULT_SETTINGS,
     LANGUAGES,
     LABEL_MAX,

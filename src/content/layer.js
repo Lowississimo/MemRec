@@ -74,11 +74,13 @@
       );
     }
 
-    function setPreview(a, b, duration) {
+    /** The part being marked (R pressed once), striped in the colour it will be saved with. */
+    function setPreview(a, b, duration, status) {
       if (a == null || !(duration > 0)) {
         preview.hidden = true;
         return;
       }
+      preview.dataset.status = status || 'new';
       const start = Math.max(0, Math.min(a, b));
       const end = Math.min(duration, Math.max(a, b));
       preview.hidden = false;

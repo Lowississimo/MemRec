@@ -47,11 +47,17 @@
   position: absolute;
   top: 0;
   height: 100%;
-  background: repeating-linear-gradient(
-    45deg,
-    rgba(255, 255, 255, 0.9) 0 4px,
-    rgba(255, 255, 255, 0.35) 4px 8px
-  );
+  /* Stripes of the colour the part will get, so it shows over YouTube's
+     white "played" bar too (while playing, the preview is always behind the playhead). */
+  --memrec-brush: #ef4444;
+  background: repeating-linear-gradient(45deg, var(--memrec-brush) 0 5px, rgba(0, 0, 0, 0.55) 5px 9px);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
+}
+.memrec-preview[data-status='learned'] {
+  --memrec-brush: #22c55e;
+}
+.memrec-preview[data-status='shaky'] {
+  --memrec-brush: #f59e0b;
 }
 .memrec-playhead {
   position: absolute;

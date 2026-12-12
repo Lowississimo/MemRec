@@ -7,7 +7,7 @@ A Chrome extension for memorizing and studying YouTube videos. Mark parts of a v
 ## Features
 
 - **Coloured progress bar:** green = memorized, orange = mixing up, red = not yet.
-- **Loop with a pause** after each pass, to repeat out loud. **Chain** mode plays 1, 1+2, 1+2+3…
+- **Loop with a pause** after each pass, to repeat out loud. **Chain** mode plays all parts in a row, skipping the gaps.
 - **Layers:** a new part sits on top of older ones without cutting them.
 - **Flags and labels** on important moments, searchable from the popup.
 - **Library page:** every studied video as a thumbnail grid.
@@ -26,12 +26,14 @@ A Chrome extension for memorizing and studying YouTube videos. Mark parts of a v
 | Key | Action |
 | --- | --- |
 | `R` | Start of a part; press again at its end |
-| `` ` `` (TR: `"`) | Change the part's colour |
-| `J` / `Shift` + `J` | Loop the part / chain loop |
+| `E` / `Shift` + `E` | Loop the part (under the playhead, or the last one heard) / play all parts in a row |
+| `G` | Change the part's colour |
 | `B` | Put or remove a flag |
 | `Ctrl` + `Z` / `Ctrl` + `Y` | Undo / redo |
 | `Esc` | Cancel / stop |
 | Middle button or `Alt` + drag | Move a part's edge |
+
+None of these keys is a YouTube shortcut, so YouTube's own keys (J, K, L, F, M…) keep working. R, E, Shift + E, G and B can be changed on the settings page (one key, or Ctrl, Alt or Shift plus one key), for example if another extension uses them.
 
 ## Development
 

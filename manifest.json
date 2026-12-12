@@ -27,12 +27,26 @@
     "page": "src/options/options.html",
     "open_in_tab": true
   },
-  "permissions": ["storage"],
+  "permissions": [
+    "storage"
+  ],
   "content_scripts": [
     {
-      "matches": ["https://www.youtube.com/*"],
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "js": [
+        "src/content/early.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
       "js": [
         "src/core/segments.js",
+        "src/core/keys.js",
         "src/core/schema.js",
         "src/core/storage.js",
         "src/core/looper.js",
@@ -43,7 +57,9 @@
         "src/content/panel.js",
         "src/content/main.js"
       ],
-      "css": ["src/content/memrec.css"],
+      "css": [
+        "src/content/memrec.css"
+      ],
       "run_at": "document_idle"
     }
   ]

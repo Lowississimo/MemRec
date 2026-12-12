@@ -17,7 +17,7 @@
     :host { all: initial; display: block; margin: 12px 0; --bg:#f2f2f2; --fg:#0f0f0f; --muted:#606060;
       --line:rgba(0,0,0,.1); --btn:#fff; --btn-hover:#e5e5e5; --accent:#065fd4; --track:#d9d9d9;
       font: 400 13px/1.4 Roboto, Arial, sans-serif; color: var(--fg); }
-    :host-context(html[dark]) { --bg:#272727; --fg:#f1f1f1; --muted:#aaa; --line:rgba(255,255,255,.12);
+    :host(.dark) { --bg:#272727; --fg:#f1f1f1; --muted:#aaa; --line:rgba(255,255,255,.12);
       --btn:#3a3a3a; --btn-hover:#4a4a4a; --accent:#3ea6ff; --track:#3f3f3f; }
     :host(.floating) { position: fixed; right: 16px; bottom: 16px; width: 380px; max-height: 70vh;
       overflow: auto; z-index: 2200; margin: 0; box-shadow: 0 8px 28px rgba(0,0,0,.35); border-radius: 12px; }
@@ -51,6 +51,7 @@
     .loop-state { font-weight: 500; }
     select, input[type=number] { background: var(--btn); border: 1px solid var(--line); border-radius: 8px; padding: 3px 6px; }
     input[type=number] { width: 64px; }
+    input.rounds { width: 48px; }
     ol, ul.flag-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 118px; overflow: auto;
       overscroll-behavior: contain; scrollbar-width: thin; } /* three rows, then it scrolls */
     ul.flag-list[hidden] { display: none; }
@@ -100,6 +101,30 @@
     const host = h('div', { id: 'memrec-panel-host' });
     const shadow = host.attachShadow({ mode: 'open' });
     shadow.append(h('style', { text: STYLE }));
+
+    // Always YouTube's own theme, never a setting: dark when YouTube is dark.
+    // YouTube marks dark mode with <html dark>; if that ever changes, the
+    // page's background colour decides.
+    function pageIsDark() {
+      const html = document.documentElement;
+      if (html.hasAttribute('dark')) return true;
+      for (const el of [document.querySelector('ytd-app'), document.body, html]) {
+        if (!el) continue;
+        const m = getComputedStyle(el).backgroundColor.match(/[\d.]+/g);
+        if (!m || (m.length > 3 && Number(m[3]) === 0)) continue; // transparent: look further out
+        const [r, g, b] = m.map(Number);
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b < 128;
+      }
+      return false;
+    }
+    function syncTheme() {
+      host.classList.toggle('dark', pageIsDark());
+    }
+    syncTheme();
+    new MutationObserver(syncTheme).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['dark', 'class', 'style'],
+    });
     // Seen from the page, a key typed in our text boxes comes from this host
     // element, so YouTube would take Space, K, J, L, F… as player shortcuts.
     // While typing, keys stay inside the panel.
@@ -164,7 +189,19 @@
     // ----- loop + pause settings
     const loopState = h('span', { class: 'loop-state' });
     const stopBtn = h('button', { text: t('stopLoop'), onclick: () => actions.stopLoop() });
-    const chainBtn = h('button', { text: t('chainStart'), title: t('chainTitle'), onclick: () => actions.toggleChain() });
+    const chainBtn = h('button', { text: t('chainStart'), onclick: () => actions.toggleChain() });
+    // Rounds of each chain step; can be changed while the chain plays.
+    const chainRounds = h('input', {
+      type: 'number',
+      class: 'rounds',
+      min: '1',
+      max: '20',
+      step: '1',
+      title: t('optChainRepeats'),
+      'aria-label': t('optChainRepeats'),
+      onchange: (e) => actions.saveSettings({ chainRepeats: Number(e.target.value) }),
+    });
+    const chainRoundsUnit = h('span', { class: 'hint', text: t('chainRounds') });
     const pauseMode = h(
       'select',
       { onchange: (e) => actions.saveSettings({ pauseMode: e.target.value }) },
@@ -195,6 +232,8 @@
       loopState,
       stopBtn,
       chainBtn,
+      chainRounds,
+      chainRoundsUnit,
       h('span', { class: 'hint', text: '· ' + t('pauseLabel') }),
       pauseMode,
       pauseMult,
@@ -344,6 +383,7 @@
       panel.classList.toggle('collapsed', settings.panelCollapsed);
       collapseBtn.textContent = settings.panelCollapsed ? '▸' : '▾';
       collapseBtn.title = settings.panelCollapsed ? t('expand') : t('collapse');
+      chainBtn.title = t('chainTitle', [root.MemRec.keys.label(settings.keys && settings.keys.chain) || '—']);
       collapseBtn.setAttribute('aria-expanded', String(!settings.panelCollapsed));
       showLayer.checked = settings.showLayer;
       renderSummary(next);
@@ -358,6 +398,8 @@
       pauseMode.value = settings.pauseMode;
       pauseMult.value = String(settings.pauseMultiplier);
       pauseSec.value = String(settings.pauseSeconds);
+      // Not while the user is typing a number into it.
+      if (shadow.activeElement !== chainRounds) chainRounds.value = String(settings.chainRepeats);
       pauseMult.hidden = settings.pauseMode !== 'auto';
       pauseSec.hidden = settings.pauseMode !== 'fixed';
       pauseUnit.hidden = settings.pauseMode !== 'fixed';
@@ -394,12 +436,14 @@
 
     /** Cheap update for the loop line, called on every loop state change. */
     function updateLoop(snap) {
-      stopBtn.hidden = snap.state === 'idle';
-      chainBtn.hidden = snap.state !== 'idle';
       const c = snap.chain;
-      if (c && snap.state !== 'idle') {
+      stopBtn.hidden = snap.state === 'idle' && !c;
+      chainBtn.hidden = snap.state !== 'idle' || !!c;
+      if (c && c.done) {
+        loopState.textContent = t('chainFinished', [String(c.rounds)]);
+      } else if (c && snap.state !== 'idle') {
         loopState.textContent =
-          t('chainState', [String(c.step), String(c.total), String(c.pass), String(c.repeats)]) +
+          t('chainState', [String(c.total), String(c.round), String(c.rounds)]) +
           (snap.state === 'waiting' ? ' · ' + t('loopWaiting', [String(Math.max(1, Math.ceil(snap.remainingMs / 1000)))]) : '');
       } else if (snap.state === 'idle') loopState.textContent = t('loopOff');
       else if (snap.state === 'waiting')
@@ -424,6 +468,7 @@
 
     /** Place under the video if possible, otherwise float in the corner. */
     function mount(container) {
+      syncTheme();
       if (container) {
         host.classList.remove('floating');
         if (host.parentNode !== container || container.firstChild !== host) container.prepend(host);

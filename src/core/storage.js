@@ -48,6 +48,67 @@
       await area.remove(schema.videoKey(id));
     }
 
+    // ----- recycle bin
+
+    /** Moves a video to the bin. Returns the record, or null if there was none. */
+    async function trashVideo(id, now = Date.now()) {
+      const key = schema.videoKey(id);
+      const res = await area.get(key);
+      const video = schema.sanitizeVideo(res[key]);
+      if (!video) return null;
+      await area.set({ [schema.trashKey(id)]: { ...video, deletedAt: now } });
+      await area.remove(key);
+      return video;
+    }
+
+    /** Videos in the bin, most recently deleted first. Ones older than TRASH_DAYS are removed. */
+    async function listTrash(now = Date.now()) {
+      const all = await area.get(null);
+      const maxAge = schema.TRASH_DAYS * 24 * 60 * 60 * 1000;
+      const out = [];
+      const expired = [];
+      for (const key of Object.keys(all).filter(schema.isTrashKey)) {
+        const video = schema.sanitizeVideo(all[key]);
+        const deletedAt = Number(all[key] && all[key].deletedAt) || 0;
+        if (!video || now - deletedAt > maxAge) expired.push(key);
+        else out.push({ ...video, deletedAt });
+      }
+      if (expired.length) await area.remove(expired);
+      return out.sort((a, b) => b.deletedAt - a.deletedAt);
+    }
+
+    /**
+     * Takes a video out of the bin. If the video was marked again since it
+     * was deleted, the old parts and flags are added to the new ones.
+     */
+    async function restoreVideo(id) {
+      const tKey = schema.trashKey(id);
+      const res = await area.get(tKey);
+      const trashed = schema.sanitizeVideo(res[tKey]);
+      if (!trashed) return null;
+      const current = await getVideo(id);
+      const byId = (list) => [...new Map(list.map((x) => [x.id, x])).values()];
+      const merged = {
+        ...trashed,
+        segments: byId([...trashed.segments, ...current.segments]),
+        flags: byId([...trashed.flags, ...current.flags]),
+        updatedAt: Math.max(trashed.updatedAt, current.updatedAt),
+      };
+      const saved = await saveVideo(merged);
+      await area.remove(tKey);
+      return saved;
+    }
+
+    async function deleteForever(id) {
+      await area.remove(schema.trashKey(id));
+    }
+
+    async function emptyTrash() {
+      const all = await area.get(null);
+      const keys = Object.keys(all).filter(schema.isTrashKey);
+      if (keys.length) await area.remove(keys);
+    }
+
     async function listVideos() {
       const all = await area.get(null);
       return Object.keys(all)
@@ -81,6 +142,11 @@
       getVideo,
       saveVideo,
       deleteVideo,
+      trashVideo,
+      listTrash,
+      restoreVideo,
+      deleteForever,
+      emptyTrash,
       listVideos,
       exportBackup,
       importBackup,

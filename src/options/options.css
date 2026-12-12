@@ -320,3 +320,33 @@ kbd {
   text-align: center;
   font-size: 13px;
 }
+
+/* Shortcut editor */
+.keys td.key-edit {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+  padding-left: 12px;
+}
+.keys td.key-edit button {
+  padding: 3px 10px;
+  font-size: 13px;
+}
+.keys td.recording {
+  color: var(--accent);
+  font-weight: 600;
+}
+.keys-note {
+  margin: 10px 0 0;
+  color: var(--accent);
+}
+.keys-note.warn {
+  color: var(--new);
+}
+.keys-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}

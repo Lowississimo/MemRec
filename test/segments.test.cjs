@@ -115,6 +115,32 @@ test('stats totals statuses, learned share and coverage', () => {
   assert.equal(S.stats([{ id: 'a', start: 0, end: 30, status: 'learned' }], 120).videoShare, 0.25);
 });
 
+test('nearest finds the part to loop even off a part', () => {
+  let list = S.paint([], { start: 10, end: 20 }, opts()).segments;
+  list = S.paint(list, { start: 40, end: 50 }, opts()).segments;
+  assert.equal(S.nearest(list, 15).start, 10); // on a part
+  assert.equal(S.nearest(list, 20).start, 10); // just marked: playhead at its end
+  assert.equal(S.nearest(list, 35).start, 10); // the last part heard
+  assert.equal(S.nearest(list, 5).start, 10); // before every part: the first one
+  assert.equal(S.nearest(list, 99).start, 40);
+  assert.equal(S.nearest([], 5), null);
+});
+
+test('a chain skips the gaps between parts', () => {
+  const parts = [
+    { id: 'a', start: 10, end: 20, status: 'new' },
+    { id: 'b', start: 30, end: 40, status: 'new' },
+    { id: 'c', start: 60, end: 70, status: 'new' },
+  ];
+  assert.equal(S.gapJump(parts, 15), null); // inside a part
+  assert.equal(S.gapJump(parts, 20), 30); // end of a: on to b
+  assert.equal(S.gapJump(parts, 45), 60);
+  assert.equal(S.gapJump(parts, 5), null); // before the first part
+  assert.equal(S.gapJump(parts, 75), null); // after the last: the loop ends there
+  assert.equal(S.gapJump(parts.slice(0, 1), 25), null);
+  assert.equal(S.heardLength(parts), 30);
+});
+
 test('toPercent maps segments onto a bar', () => {
   const list = S.paint([], { start: 30, end: 60, status: 'learned' }, opts()).segments;
   const [p] = S.toPercent(list, 120);

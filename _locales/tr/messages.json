@@ -66,7 +66,7 @@
     "message": "çalan kısmın rengini değiştir"
   },
   "shortcutLoop": {
-    "message": "çalan kısmı döngüye al ya da döngüyü durdur (kısım olmayan yerde J yine 10 sn geri sarar)"
+    "message": "oynatma imlecinin üstündeki kısmı (ya da az önce dinlediğinizi) döngüye alır, döngüyü durdurur"
   },
   "shortcutFlag": {
     "message": "önemli bir ana bayrak koyar; aynı yerde tekrar basarsanız bayrağı kaldırır"
@@ -211,19 +211,42 @@
     "message": "Bir YouTube videosu açtığınızda MEMREC paneli videonuzun hemen altında belirecektir."
   },
   "optStep2": {
-    "message": "Ezberlemek istediğiniz kısmın başladığı yerde R tuşuna basın, bittiği yerde bir kez daha R'ye basın. Seçtiğiniz kısım videonun ilerleme çubuğunda renkli olarak görünür."
+    "message": "Ezberlemek istediğiniz kısmın başladığı yerde $P1$ tuşuna basın, bittiği yerde bir kez daha $P1$ tuşuna basın. Seçtiğiniz kısım videonun ilerleme çubuğunda renkli olarak görünür.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   },
   "optStep3": {
     "message": "Seçtiğiniz kısmın başı ya da sonu biraz mı kaydı? Kısmın kenarını farenizin orta tuşuyla ya da Alt + sol tıkla tutup sağa sola çekerek düzeltin. Çekerken üstte çıkan balonda kenarın videonun kaçıncı saniyesine denk geldiğini görürsünüz. Kenarı yandaki bir kısmın kenarına yaklaştırırsanız ikisi tam olarak birleşir. Kısmı silmek isterseniz bir kenarını diğer kenarın üstüne getirip bırakmanız yeterli."
   },
   "optStep4": {
-    "message": "Kısmı tekrar tekrar dinlemek için J tuşuna basın. Her tekrardan sonra video kısa bir süre bekler, siz de duyduğunuzu sesli olarak tekrar edersiniz. Bu bekleme süresini ayarlardan istediğiniz gibi değiştirebilirsiniz. Kısımları birbirine eklemek için Shift + J'ye basın: önce 1. kısım, sonra 1+2, sonra 1+2+3 çalar, böylece hepsini art arda söylemeyi öğrenirsiniz."
+    "message": "Bir kısmı tekrar tekrar dinlemek için $P1$ tuşuna basın: oynatma imlecinin üstündeki kısım, ya da az önce işaretlediğiniz veya dinlediğiniz kısım çalar. Her tekrardan sonra video kısa bir süre bekler (siz değiştirmezseniz 5 saniye), siz de duyduğunuzu sesli olarak tekrar edersiniz. Bütün kısımları art arda dinlemek için $P2$ tuşuna basın: video bir kısımdan ötekine atlar, aradakileri geçer.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
   },
   "optStep5": {
-    "message": "Öğrendikçe kısmın rengini \" tuşuyla değiştirebilirsiniz: kırmızı henüz ezberlenmedi, turuncu karıştırıyorum, yeşil ezberlendi demektir."
+    "message": "Öğrendikçe kısmın rengini $P1$ tuşuyla değiştirebilirsiniz: kırmızı henüz ezberlenmedi, turuncu karıştırıyorum, yeşil ezberlendi demektir.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   },
   "optStep6": {
-    "message": "Videoda önemli bir an mı var? O anda B tuşuna basın, ilerleme çubuğunda küçük bir bayrak belirir. Paneldeki bayrak listesinden ona \"Örnek 1\", \"Özet\" gibi bir ad verebilirsiniz; fareyle bayrağın üstüne geldiğinizde adı görünür. Bayrağı kaldırmak için aynı yerde tekrar B'ye basın."
+    "message": "Videoda önemli bir an mı var? O anda $P1$ tuşuna basın, ilerleme çubuğunda küçük bir bayrak belirir. Paneldeki bayrak listesinden ona \"Örnek 1\", \"Özet\" gibi bir ad verebilirsiniz; fareyle bayrağın üstüne geldiğinizde adı görünür. Bayrağı kaldırmak için aynı yerde tekrar $P1$ tuşuna basın.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   },
   "optGifSoon": {
     "message": "Animasyon yakında"
@@ -374,10 +397,15 @@
     "message": "Zincir"
   },
   "chainTitle": {
-    "message": "Kısımları sırayla birbirine ekleyerek tekrar et: 1, 1+2, 1+2+3… (Shift + J)"
+    "message": "Bütün kısımları art arda çalar ($P1$)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   },
   "chainState": {
-    "message": "Zincir: $P1$/$P2$ kısım · tekrar $P3$/$P4$",
+    "message": "Zincir: $P1$ kısım · tur $P2$/$P3$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -387,20 +415,17 @@
       },
       "p3": {
         "content": "$3"
-      },
-      "p4": {
-        "content": "$4"
       }
     }
   },
   "toastChainDone": {
-    "message": "Zincir tamamlandı: bütün kısımları art arda dinlediniz."
+    "message": "Zincir bitti. Başa alırsanız yeniden başlar."
   },
   "shortcutChain": {
-    "message": "zincirleme tekrar: önce bu kısım, sonra bir sonrakiyle birlikte, sonra üçü birden… Her adım ayarlardaki sayı kadar tekrarlanır"
+    "message": "bütün kısımları art arda çalar, aradakileri atlar; durdurmak için tekrar basın"
   },
   "optChainRepeats": {
-    "message": "Zincirde her adım kaç kez tekrarlansın"
+    "message": "Zincir kaç tur çalsın"
   },
   "libTitle": {
     "message": "Kütüphanem"
@@ -431,14 +456,6 @@
       }
     }
   },
-  "libDeleted": {
-    "message": "Silindi: $P1$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "toastUndone": {
     "message": "Geri alındı"
   },
@@ -453,5 +470,127 @@
   },
   "shortcutUndo": {
     "message": "Son değişikliği geri al (Ctrl + Y yineler)"
+  },
+  "libBin": {
+    "message": "Geri dönüşüm kutusu"
+  },
+  "libBinBack": {
+    "message": "Kütüphaneye dön"
+  },
+  "libBinNote": {
+    "message": "Silinen videolar 30 gün burada kalır, sonra kalıcı olarak silinir."
+  },
+  "libBinEmpty": {
+    "message": "Geri dönüşüm kutusu boş."
+  },
+  "libRestore": {
+    "message": "Geri yükle"
+  },
+  "libDeleteForever": {
+    "message": "Kalıcı olarak sil"
+  },
+  "libEmptyBin": {
+    "message": "Kutuyu boşalt"
+  },
+  "libSure": {
+    "message": "Emin misiniz? Tekrar tıklayın"
+  },
+  "libMovedToBin": {
+    "message": "Geri dönüşüm kutusuna taşındı: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "libDaysLeft": {
+    "message": "$P1$ gün kaldı",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "libDaysLeftOne": {
+    "message": "1 gün kaldı"
+  },
+  "optVideosCountOne": {
+    "message": "1 video"
+  },
+  "optSegmentsCountOne": {
+    "message": "1 kısım"
+  },
+  "libFlagsCountOne": {
+    "message": "1 bayrak"
+  },
+  "optChainHelp": {
+    "message": "$P1$ bütün kısımları art arda çalar: bir kısım bitince video doğrudan bir sonrakinin başına atlar. Son kısım bitince bir tur tamamlanır; video bekler, sonra ilk kısımdan yeniden başlar. Bu, buradaki tur sayısı kadar sürer. Tek bir kısmı tekrarlamak için $P2$ tuşunu kullanın.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "chainRounds": {
+    "message": "tur"
+  },
+  "chainFinished": {
+    "message": "Zincir bitti ($P1$ tur) · başa alırsanız yeniden başlar",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optKeysHelp": {
+    "message": "Değiştir'e tıklayıp yeni kısayola basın: tek bir tuş, ya da Ctrl, Alt veya Shift ile birlikte bir tuş."
+  },
+  "optKeyChange": {
+    "message": "Değiştir"
+  },
+  "optKeyPress": {
+    "message": "Bir tuşa basın… (Esc vazgeçer)"
+  },
+  "optKeyNone": {
+    "message": "yok"
+  },
+  "optKeysReset": {
+    "message": "Varsayılanlara dön"
+  },
+  "optKeyTwoMods": {
+    "message": "En fazla bir yardımcı tuş kullanın: tek bir tuş, ya da Ctrl, Alt veya Shift ile bir tuş."
+  },
+  "optKeyInvalid": {
+    "message": "Bu tuş kullanılamaz. Bir harf, rakam veya noktalama tuşu seçin."
+  },
+  "optKeyReserved": {
+    "message": "$P1$ tarayıcıya ya da geri almaya ait. Başka bir tuş seçin.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optKeyTaken": {
+    "message": "$P1$ zaten şunun için kullanılıyor: $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "optKeyYoutube": {
+    "message": "Kaydedildi. $P1$ aynı zamanda bir YouTube kısayolu; video sayfalarında MEMREC onu devralır.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }
