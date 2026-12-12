@@ -12,4 +12,11 @@ these exact names; until a file exists, its step shows a "coming soon" box.
 | `status.gif` | 5. Change the colour as you learn it             |
 | `flag.gif`   | 6. Press B to put a flag on an important moment  |
 
-Shown at 16:9, about 260 px wide; keep each file small (under ~1 MB).
+Shown at 16:9, about 260 px wide; keep each file small (about 1 MB).
+
+They are recorded automatically from a local demo page that runs the real
+MEMREC scripts (`tools/demo/`):
+
+    pip install playwright pillow
+    python tools/demo/record.py          # all six
+    python tools/demo/record.py loop     # just one

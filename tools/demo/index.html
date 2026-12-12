@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" dark>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Demo Song (Lyrics) - LLL</title>
+    <!-- A plain video page for recording the tutorial animations. It loads the
+         real MEMREC content scripts with a small chrome.* stand-in (shim.js),
+         so what is recorded is the actual extension. -->
+    <link rel="stylesheet" href="../../src/fonts/fonts.css" />
+    <link rel="stylesheet" href="page.css" />
+    <link rel="stylesheet" href="../../src/content/memrec.css" />
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="brand"><span class="brand-dot"></span>LLL</div>
+      <div class="search"><span>Search</span></div>
+      <div class="avatar small">L</div>
+    </header>
+
+    <main class="watch">
+      <div class="primary">
+        <div id="movie_player" class="html5-video-player">
+          <video class="html5-main-video" muted></video>
+          <canvas id="screen" width="1280" height="720"></canvas>
+          <div class="controls">
+            <div class="ytp-progress-bar-container">
+              <div class="ytp-progress-bar">
+                <div class="ytp-load-progress"></div>
+                <div class="ytp-play-progress"></div>
+                <div class="ytp-scrubber-container"><div class="ytp-scrubber-button"></div></div>
+              </div>
+            </div>
+            <div class="buttons">
+              <button class="play" id="play" aria-label="Play"></button>
+              <span class="volume"></span>
+              <span class="time" id="time">0:00 / 10:00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- MEMREC puts its panel at the top of #below, above the title. -->
+        <div id="below">
+        <h1 class="title">Demo Song (Lyrics)</h1>
+        <div class="owner">
+          <div class="avatar">L</div>
+          <div class="channel">
+            <strong>LLL</strong>
+            <span>0 subscribers</span>
+          </div>
+          <button class="subscribe">Subscribe</button>
+          <div class="likes"><span>👍 0</span><span>👎</span></div>
+          <button class="pill">Share</button>
+        </div>
+        <div class="description"><strong>0 views · Dec 2026</strong><br />A ten minute demo video.</div>
+        </div>
+
+        <h3 class="comments">0 Comments</h3>
+      </div>
+      <aside class="secondary">
+        <div class="up-next"></div>
+        <div class="up-next"></div>
+        <div class="up-next"></div>
+        <div class="up-next"></div>
+      </aside>
+    </main>
+
+    <div id="keycap" class="keycap" hidden></div>
+    <div id="cursor" class="cursor"></div>
+
+    <!-- Order matters: the overlays listen before MEMREC's early key handler. -->
+    <script src="overlay.js"></script>
+    <script src="shim.js"></script>
+    <script src="mock-video.js"></script>
+    <script src="../../src/content/early.js"></script>
+    <script src="../../src/core/segments.js"></script>
+    <script src="../../src/core/keys.js"></script>
+    <script src="../../src/core/schema.js"></script>
+    <script src="../../src/core/storage.js"></script>
+    <script src="../../src/core/looper.js"></script>
+    <script src="../../src/core/snap.js"></script>
+    <script src="../../src/core/i18n.js"></script>
+    <script src="../../src/content/youtube.js"></script>
+    <script>
+      // This page is not on youtube.com: give it a fixed video id.
+      MemRec.youtube.videoIdFromUrl = () => 'demoLLL0001';
+    </script>
+    <script src="../../src/content/layer.js"></script>
+    <script src="../../src/content/panel.js"></script>
+    <script src="../../src/content/main.js"></script>
+  </body>
+</html>

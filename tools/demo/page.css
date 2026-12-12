@@ -1,0 +1,303 @@
+/* A generic dark video page, laid out like the pages MEMREC runs on. */
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: #0f0f0f;
+  color: #f1f1f1;
+  font: 14px/1.4 'Bricolage Grotesque', system-ui, sans-serif;
+}
+body {
+  cursor: none; /* the recorded cursor is #cursor */
+}
+
+.masthead {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 56px;
+  padding: 0 24px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.brand-dot {
+  width: 26px;
+  height: 18px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #7c3aed, #2563eb);
+}
+.search {
+  flex: 0 1 520px;
+  margin: 0 auto;
+  height: 38px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  border: 1px solid #303030;
+  border-radius: 20px;
+  color: #888;
+}
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #2563eb;
+  font-weight: 800;
+  flex: none;
+}
+.avatar.small {
+  width: 32px;
+  height: 32px;
+}
+
+.watch {
+  display: flex;
+  gap: 24px;
+  padding: 0 24px 40px;
+}
+.primary {
+  flex: 0 0 856px;
+}
+.secondary {
+  flex: 1;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.up-next {
+  height: 94px;
+  border-radius: 8px;
+  background: #1c1c1c;
+}
+
+/* ----- player */
+#movie_player {
+  position: relative;
+  width: 856px;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #000;
+}
+#movie_player video {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+#screen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 12px 6px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+}
+.ytp-progress-bar-container {
+  padding: 8px 0;
+}
+.ytp-progress-bar {
+  position: relative;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.2);
+}
+.ytp-load-progress,
+.ytp-play-progress {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+}
+.ytp-load-progress {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.3);
+}
+.ytp-play-progress {
+  width: 0;
+  background: #f03;
+}
+.ytp-scrubber-container {
+  position: absolute;
+  top: -4px;
+  z-index: 61;
+  left: 0;
+  width: 0;
+}
+.ytp-scrubber-button {
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: #f03;
+}
+.buttons {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 36px;
+}
+.play {
+  width: 0;
+  height: 0;
+  padding: 0;
+  border: 0;
+  border-style: solid;
+  border-width: 9px 0 9px 15px;
+  border-color: transparent transparent transparent #fff;
+  background: none;
+}
+.play.playing {
+  width: 14px;
+  height: 18px;
+  border: 0;
+  border-left: 4px solid #fff;
+  border-right: 4px solid #fff;
+}
+.volume {
+  width: 18px;
+  height: 14px;
+  background: #fff;
+  clip-path: polygon(0 30%, 35% 30%, 75% 0, 75% 100%, 35% 70%, 0 70%);
+}
+.time {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+
+/* ----- under the player */
+.title {
+  margin: 12px 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+}
+.owner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.channel {
+  display: grid;
+}
+.channel span {
+  font-size: 12px;
+  color: #aaa;
+}
+.subscribe,
+.pill,
+.likes {
+  border: 0;
+  border-radius: 18px;
+  padding: 8px 16px;
+  font: inherit;
+  font-weight: 600;
+}
+.subscribe {
+  background: #f1f1f1;
+  color: #0f0f0f;
+  margin-left: 12px;
+}
+.likes {
+  margin-left: auto;
+  display: flex;
+  gap: 16px;
+  background: #272727;
+}
+.pill {
+  background: #272727;
+  color: inherit;
+}
+.description {
+  margin: 12px 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: #272727;
+}
+#below {
+  margin-top: 12px;
+}
+.comments {
+  margin: 24px 0;
+  font-size: 18px;
+}
+
+/* ----- recording overlays */
+.keycap {
+  position: absolute;
+  left: 44px;
+  top: 392px; /* inside the player, just above its controls: in every crop */
+  z-index: 10000;
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: rgba(20, 20, 20, 0.92);
+  border: 1px solid #444;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  transition: opacity 0.25s;
+}
+.keycap.fade {
+  opacity: 0;
+}
+.cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 10001;
+  width: 22px;
+  height: 30px;
+  pointer-events: none;
+  opacity: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 30'%3E%3Cpath d='M2 2 L2 24 L8 18 L12 28 L16 26 L12 17 L20 17 Z' fill='white' stroke='black' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat;
+  transform: translate(-2px, -2px);
+}
+.cursor.on {
+  opacity: 1;
+}
+.cursor::after {
+  content: '';
+  position: absolute;
+  left: -16px;
+  top: -16px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 3px solid #60a5fa;
+  opacity: 0;
+  transform: scale(0.4);
+}
+.cursor.click::after {
+  animation: click 0.45s ease-out;
+}
+.cursor.hold::after {
+  opacity: 0.9;
+  transform: scale(0.7);
+  border-color: #facc15;
+}
+@keyframes click {
+  0% {
+    opacity: 1;
+    transform: scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
